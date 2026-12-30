@@ -80,12 +80,13 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
         public static string AllUserMapTable()
             => string.Join("*", AllMapIds().Select(id => $"{id}|1|0"));
 
-        // ywp_user_stage rows for every master stage, unlocked/uncleared.
+        // Initial ywp_user_stage: only the first stage of map 1001.
+        // Later stages/maps unlock through normal progression (GameEnd).
         // An empty table crashes the client while loading the map.
         public static string InitialUserStageTable()
         {
-            var rows = StageItems.Select(x => $"{x.StageId}|0|0|0|0|0|0|0");
-            return string.Join("*", rows);
+            var first = StageItems.Where(x => x.MapId == 1001).Min(x => x.StageId);
+            return $"{first}|0|0|0|0|0|0|0";
         }
 
         private static void InitCond()

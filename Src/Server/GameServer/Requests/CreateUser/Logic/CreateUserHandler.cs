@@ -278,7 +278,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             {
                 case "ywp_user_tutorial_list": return "";
                 case "ywp_user_dictionary": return "";
-                case "ywp_user_map": return MasterStageData.AllUserMapTable();
+                case "ywp_user_map": return "1001|1|0";
                 case "ywp_user_youkai_deck": return "1|2235000|2157000|2213000|2231000|2281000|1|10101";
                 case "ywp_user_player_icon": return "1";
                 case "ywp_user_player_title": return "1";

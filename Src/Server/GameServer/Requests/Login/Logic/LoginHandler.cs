@@ -49,11 +49,10 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                     });
                 }
             }
-            // Repair accounts: ensure every master map exists (first map is 1001, not 1).
-            var haveMaps = userMap.Items.Select(x => x.MapId).ToHashSet();
-            foreach (var mapId in MasterStageData.AllMapIds())
-                if (!haveMaps.Contains(mapId))
-                    userMap.Items.Add(new() { MapId = mapId, IsUnlocked = 1, FriendCount = 0 });
+            // Repair accounts: ensure the first map exists (1001, not 1).
+            // Other maps unlock through normal progression.
+            if (userMap.Items.All(x => x.MapId != 1001))
+                userMap.Items.Add(new() { MapId = 1001, IsUnlocked = 1, FriendCount = 0 });
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_map", userMap.ToString());
             //Construct response
             CommonLoginResponse res = new CommonLoginResponse();
@@ -85,20 +84,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
             // Repair accounts created before stage seeding existed:
             // empty ywp_user_stage crashes the client on map load.
             var userStage = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_stage");
-            var haveStages = string.IsNullOrEmpty(userStage)
-                ? new HashSet<string>()
-                : userStage.Split('*').Select(r => r.Split('|')[0]).ToHashSet();
-            var missingStages = MasterStageData.StageItems
-                .Where(x => !haveStages.Contains(x.StageId.ToString()))
-                .Select(x => $"{x.StageId}|0|0|0|0|0|0|0").ToList();
-            if (missingStages.Count > 0)
+            if (string.IsNullOrEmpty(userStage))
             {
-                var merged = string.IsNullOrEmpty(userStage)
-                    ? string.Join("*", missingStages)
-                    : userStage + "*" + string.Join("*", missingStages);
-                await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized!.Gdkey!, "ywp_user_stage", merged);
-                resdict["ywp_user_stage"] = merged;
-                Console.WriteLine($"login: added {missingStages.Count} missing stages");
+                var seeded = MasterStageData.InitialUserStageTable();
+                await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized!.Gdkey!, "ywp_user_stage", seeded);
+                resdict["ywp_user_stage"] = seeded;
+                Console.WriteLine("login: seeded first stage");
             }
             //Set last login time to now
             acc.LastLoginTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
