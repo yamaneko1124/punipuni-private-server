@@ -97,21 +97,11 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
                     userItem.Items[itemIdx].Count--;
                     await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_item", userItem.ToString());
                 }
-                else
-                {
-                    var errRes = new MsgBoxResponse("You don't have the pass.", "Error");
-                    await ctx.Response.WriteAsync(NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(errRes)));
-                    return;
-                }
+                // Private server: missing pass does not block play.
             }
             else
             {
-                if (!haveEnoughHitodama(ref userData))
-                {
-                    var errRes = new MsgBoxResponse("You don't have enough spirit.", "Not Enough spirit");
-                    await ctx.Response.WriteAsync(NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(errRes)));
-                    return;
-                }
+                haveEnoughHitodama(ref userData); // consume if possible, never block
             }
             
             

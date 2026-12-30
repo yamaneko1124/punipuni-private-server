@@ -398,19 +398,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEnd.Logic
             if(gameEndType == GameEndType.GameEnd)
                 deserialized.Score += 10000;
             var ReqId = await UDM.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_requestid");
-            if ((ReqId == null || deserialized.RequestID == null || ReqId == "" || deserialized.RequestID == "") || (ReqId != deserialized.RequestID))
-            {
-                var errSession = new MsgBoxResponse("This session is invalid", "INVALID SESSION");
-                await ctx.Response.WriteAsync(NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(errSession)));
-                return;
-            }
+            // Private server: no cheat/session validation (rc4 prevention).
+            if (ReqId != deserialized.RequestID)
+                Console.WriteLine("gameEnd: requestId mismatch ignored");
             var jsonLevelData = JsonConvert.DeserializeObject<Dictionary<string, StageData>>(DataManager.Logic.DataManager.GameDataManager!.GamedataCache["stage_data"]);
-            if (jsonLevelData == null || !(jsonLevelData.ContainsKey(deserialized.StageId.ToString())))
-            {
-                await GeneralUtils.SendBadRequest(ctx);
-                return;
-            }
-            StageData LevelData = jsonLevelData[deserialized.StageId.ToString()];
+            StageData LevelData = (jsonLevelData != null && jsonLevelData.TryGetValue(deserialized.StageId.ToString(), out var ld))
+                ? ld : new StageData { Enemy = new() };
             var userData = await UDM.GetYwpUserAsync<YwpUserData>(deserialized!.Gdkey!, "ywp_user_data");
             if (userData == null)
             {
@@ -488,9 +481,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEnd.Logic
                 }
                 catch (InvalidOperationException)
                 {
-                    var err = JsonConvert.SerializeObject(new MsgBoxResponse("Yokai not on stage", "Error"));
-                    await ctx.Response.WriteAsync(NHNCrypt.Logic.NHNCrypt.EncryptResponse(err));
-                    return;
+                    Console.WriteLine("gameEnd: drop skipped (yokai not on stage)");
                 }
                 HandleTutorial(deserialized, res, tutorialList, LevelData, FirstClear);
                 HandleMenuFunc(deserialized, res, LevelData, menufuncListTable, FirstClear);
