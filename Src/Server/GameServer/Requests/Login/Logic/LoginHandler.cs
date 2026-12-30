@@ -49,6 +49,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                     });
                 }
             }
+            // Repair accounts seeded with nonexistent map 1: ensure map 1001 exists.
+            if (userMap.Items.All(x => x.MapId != 1001))
+            {
+                userMap.Items.Add(new() { MapId = 1001, IsUnlocked = 1, FriendCount = 0 });
+                Console.WriteLine("login: added map 1001");
+            }
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_map", userMap.ToString());
             //Construct response
             CommonLoginResponse res = new CommonLoginResponse();

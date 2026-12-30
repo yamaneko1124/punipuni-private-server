@@ -64,11 +64,11 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
         }
 
 
-        // Initial ywp_user_stage rows: every stage of map 1, unlocked/uncleared.
+        // Initial ywp_user_stage rows: every stage of map 1001, unlocked/uncleared.
         // An empty table crashes the client while loading the map.
         public static string InitialUserStageTable()
         {
-            var rows = StageItems.Where(x => x.MapId == 1)
+            var rows = StageItems.Where(x => x.MapId == 1001)
                 .Select(x => $"{x.StageId}|0|0|0|0|0|0|0");
             return string.Join("*", rows);
         }
