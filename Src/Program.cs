@@ -335,7 +335,7 @@ class Program
             // Path safety: plain relative path segments only.
             if (string.IsNullOrWhiteSpace(filePath)
                 || filePath.Split('/').Any(seg => seg.Length == 0 || seg == "." || seg == ".."
-                    || seg.Any(c => !(char.IsLetterOrDigit(c) || c == '.' || c == '_' || c == '-' || c == '+'))))
+                    || seg.Any(c => !(char.IsLetterOrDigit(c) || c == '.' || c == '_' || c == '-' || c == '+' || c == '&'))))
             {
                 ctx.Response.StatusCode = 400;
                 return;
