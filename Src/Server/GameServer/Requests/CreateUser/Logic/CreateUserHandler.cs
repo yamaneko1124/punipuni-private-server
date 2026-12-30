@@ -276,7 +276,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
         {
             switch (table)
             {
-                case "ywp_user_tutorial_list": return "";
+                case "ywp_user_tutorial_list":
+                    try {
+                        var tut = Newtonsoft.Json.Linq.JObject.Parse(DataManager.Logic.DataManager.GameDataManager!.GamedataCache["ywp_mst_tutorial"]);
+                        var rows = tut["data"]!.Select(t => $"{t["tutorialType"]}|{t["tutorialId"]}|0|0");
+                        return string.Join("*", rows);
+                    } catch { return ""; }
                 case "ywp_user_dictionary": return "";
                 case "ywp_user_map": return "1001|1|0";
                 case "ywp_user_youkai_deck": return "1|2235000|2157000|2213000|2231000|2281000|1|10101";
