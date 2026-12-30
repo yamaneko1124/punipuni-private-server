@@ -67,6 +67,37 @@
     <button id="unlockAll" class="sub2">全キャラ再付与</button>
   </div>
 
+
+  <div class="card">
+    <h2>アイテム・レベル・ステージ</h2>
+    <label>アイテムID（例: 20503=大けいけんちだま）</label>
+    <div class="row">
+      <input id="itemId" type="number" inputmode="numeric" placeholder="アイテムID">
+      <input id="itemCount" type="number" inputmode="numeric" placeholder="個数">
+    </div>
+    <button id="applyItem">アイテムを反映</button>
+    <label>全アイテム一括（個数）</label>
+    <input id="allItemsCount" type="number" inputmode="numeric" value="999">
+    <button id="applyAllItems" class="sub2">全アイテムをこの個数にする</button>
+    <label>ぷにのレベル（所持全キャラ）</label>
+    <div class="row">
+      <select id="youkaiLevelMode">
+        <option value="max">MAX</option>
+        <option value="num">数値指定</option>
+      </select>
+      <input id="youkaiLevelNum" type="number" inputmode="numeric" min="1" value="1">
+    </div>
+    <button id="applyYoukaiLevel">レベルを反映</button>
+    <label>わざレベル（所持全キャラ、1〜7）</label>
+    <input id="skillLevel" type="number" inputmode="numeric" min="1" max="7" value="7">
+    <button id="applySkill" class="sub2">わざレベルを反映</button>
+    <label>ステージ・マップ</label>
+    <div class="row">
+      <button id="unlockStages" class="sub2">全ステージ解放</button>
+      <button id="clearStages" class="sub2">全ステージクリア済み</button>
+    </div>
+  </div>
+
   <div class="card">
     <h2>ガシャ設定</h2>
     <label>全ガシャ表示（コラボ・期間限定含む）</label>
@@ -191,6 +222,30 @@ $("presetHitodama").onclick = () => apply({
 $("unlockAll").onclick = () => {
   if (confirm("全キャラを再付与します（所持・わざ・図鑑が初期付与状態に戻ります）。よろしいですか？"))
     apply({ userId: $("userId").value || null, unlockAll: true }, "全キャラ再付与");
+};
+
+$("applyItem").onclick = () => apply({
+  userId: $("userId").value || null,
+  itemId: Number($("itemId").value), itemCount: Number($("itemCount").value)
+}, "アイテム反映");
+$("applyAllItems").onclick = () => {
+  if (confirm("全アイテムを " + $("allItemsCount").value + " 個にします。よろしいですか？"))
+    apply({ userId: $("userId").value || null, allItemsCount: Number($("allItemsCount").value) }, "全アイテム反映");
+};
+$("applyYoukaiLevel").onclick = () => apply({
+  userId: $("userId").value || null,
+  youkaiLevel: $("youkaiLevelMode").value === "max" ? "max" : String(Number($("youkaiLevelNum").value || 1))
+}, "レベル反映");
+$("applySkill").onclick = () => apply({
+  userId: $("userId").value || null, skillLevel: Number($("skillLevel").value)
+}, "わざレベル反映");
+$("unlockStages").onclick = () => {
+  if (confirm("全ステージと全マップを解放します（クリア状態は未クリア）。よろしいですか？"))
+    apply({ userId: $("userId").value || null, unlockAllStages: true }, "全ステージ解放");
+};
+$("clearStages").onclick = () => {
+  if (confirm("全ステージを星3クリア済みにします。よろしいですか？"))
+    apply({ userId: $("userId").value || null, clearAllStages: true }, "全ステージクリア");
 };
 $("applyGacha").onclick = () => {
   const weights = {};

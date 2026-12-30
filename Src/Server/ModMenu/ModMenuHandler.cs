@@ -5,6 +5,8 @@ using Puniemu.Src.Server.GameServer.DataClasses;
 using Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic;
 using Puniemu.Src.Server.GameServer.Requests.ExecuteGacha.Logic;
 using Puniemu.Src.UserDataManager.DataClasses;
+using Puniemu.Src.TableParser.DataClasses;
+using Puniemu.Src.TableParser.Logic;
 using UDM = Puniemu.Src.UserDataManager.Logic.UserDataManager;
 using DM = Puniemu.Src.DataManager.Logic.DataManager;
 using System.Security.Cryptography;
@@ -130,6 +132,111 @@ namespace Puniemu.Src.Server.ModMenu
             return string.Join("*", rows);
         }
 
+
+        // ---- item / youkai level / skill / stage editing (2026-12-30) ----
+        private static List<long> MasterIds(string table)
+        {
+            var ids = new List<long>();
+            try
+            {
+                var td = DM.GameDataManager.GetTableStringFromJson(table);
+                foreach (var row in td.Split('*'))
+                {
+                    if (string.IsNullOrEmpty(row)) continue;
+                    var cols = row.Split('|');
+                    if (cols.Length > 0 && long.TryParse(cols[0], out var id)) ids.Add(id);
+                }
+            }
+            catch { }
+            return ids;
+        }
+
+        private static string SetAllItems(string? table, int count)
+        {
+            var result = table;
+            foreach (var id in MasterIds("ywp_mst_item"))
+                result = SetItemCount(result, id, count);
+            return result ?? "";
+        }
+
+        private static string SetYoukaiLevels(string? table, string levelSpec)
+        {
+            if (string.IsNullOrEmpty(table)) return table ?? "";
+            var gm = DM.GameDataManager;
+            var mst = new TableParser<YwpMstYoukai>(gm.GetTableStringFromJson("ywp_mst_youkai"));
+            var byId = mst.Items.GroupBy(m => m.YoukaiId).ToDictionary(g => g.Key, g => g.First());
+            var levels = new TableParser<YwpMstYoukaiLevel>(gm.GetTableStringFromJson("ywp_mst_youkai_level"));
+            var levelByTypeLevel = new Dictionary<(int, int), YwpMstYoukaiLevel>();
+            foreach (var l in levels.Items) levelByTypeLevel[(l.LevelTtype, l.Level)] = l;
+            bool isMax = string.Equals(levelSpec, "max", StringComparison.OrdinalIgnoreCase);
+            int fixedLevel = 1;
+            if (!isMax) int.TryParse(levelSpec, out fixedLevel);
+            var parser = new TableParser<YwpUserYoukai>(table);
+            foreach (var u in parser.Items)
+            {
+                if (!byId.TryGetValue((int)u.YoukaiId, out var m) || m.MaxLevel <= 0) continue;
+                int level = isMax ? (int)m.MaxLevel : Math.Clamp(fixedLevel, 1, (int)m.MaxLevel);
+                u.Level = level;
+                YwpMstYoukaiLevel? li = null;
+                for (int lv = level; lv >= 1 && li == null; lv--)
+                    levelByTypeLevel.TryGetValue((m.LevelType, lv), out li);
+                if (li != null)
+                {
+                    u.Exp = level >= m.MaxLevel ? li.MaxExp : li.BaseExp;
+                    u.ExpDenominator = level >= m.MaxLevel ? 0 : (li.MaxExp + 1) - li.BaseExp;
+                }
+                u.ExpNumerator = 0; u.Percentage = 0;
+                u.Hp = level >= m.MaxLevel ? m.MaxHp : m.BaseHp;
+                u.Atk = level >= m.MaxLevel ? m.MaxAtk : m.BaseAtk;
+                if (level > 1 && level < m.MaxLevel && m.MaxLevel > 1)
+                {
+                    u.Hp = m.BaseHp + (int)((long)(m.MaxHp - m.BaseHp) * (level - 1) / (m.MaxLevel - 1));
+                    u.Atk = m.BaseAtk + (int)((long)(m.MaxAtk - m.BaseAtk) * (level - 1) / (m.MaxLevel - 1));
+                }
+            }
+            return parser.ToString();
+        }
+
+        private static string SetSkillLevels(string? table, int skillLevel)
+        {
+            if (string.IsNullOrEmpty(table)) return table ?? "";
+            skillLevel = Math.Clamp(skillLevel, 1, 7);
+            int[] soulCosts = { 0, 1000, 2000, 4000, 6000, 9000, 12000 };
+            int points = 0;
+            for (int i = 1; i < skillLevel; i++) points += soulCosts[i];
+            if (skillLevel >= 7) points = 34000;
+            int denom = skillLevel >= 7 ? 0 : soulCosts[skillLevel];
+            var parser = new TableParser<YwpUserYoukaiSkill>(table);
+            foreach (var u in parser.Items)
+            {
+                u.Level = skillLevel; u.Points = points;
+                u.PercentageDenominator = denom; u.PercentageNumerator = 0; u.Percentage = 0;
+            }
+            return parser.ToString();
+        }
+
+        private static string BuildStages(bool clear)
+        {
+            var parser = new TableParser<YwpUserStage>("");
+            foreach (var item in MasterStageData.StageItems)
+            {
+                parser.Items.Add(new YwpUserStage
+                {
+                    StageId = item.StageId,
+                    StageStatus = clear ? 1 : 0,
+                    Star1 = clear ? 1 : 0, Star2 = clear ? 1 : 0, Star3 = clear ? 1 : 0,
+                    Score = 0, NumClear = clear ? 1 : 0, Unk2 = 0,
+                });
+            }
+            return parser.ToString();
+        }
+
+        private static string BuildMaps()
+        {
+            var rows = MasterIds("ywp_mst_map").Distinct().Select(id => $"{id}|1|0");
+            return string.Join("*", rows);
+        }
+
         private static async Task<List<Account>> TargetAccounts(string? userId)
         {
             var result = new List<Account>();
@@ -162,6 +269,7 @@ namespace Puniemu.Src.Server.ModMenu
                     ymoney = data?.YMoney ?? 0,
                     hitodama = (data?.Hitodama ?? 0) + (data?.FreeHitodama ?? 0),
                     youkaiCount = string.IsNullOrEmpty(youkai) ? 0 : youkai.Split('*').Count(r => r.Length > 0),
+                    itemKinds = string.IsNullOrEmpty(items) ? 0 : items.Split('*').Count(r => r.Length > 0),
                 });
             }
             // Gacha rows currently served (after showAll rewrite, if on).
@@ -231,6 +339,15 @@ namespace Puniemu.Src.Server.ModMenu
             var targets = await TargetAccounts(userId);
             var applied = new List<string>();
 
+            bool hasItemId = TryGetInt(body, "itemId", out var itemId);
+            bool hasItemCount = TryGetInt(body, "itemCount", out var itemCount);
+            bool hasItem = hasItemId && hasItemCount;
+            bool hasAllItems = TryGetInt(body, "allItemsCount", out var allItemsCount);
+            var youkaiLevel = body["youkaiLevel"]?.ToString();
+            bool hasYoukaiLevel = !string.IsNullOrWhiteSpace(youkaiLevel);
+            bool hasSkillLevel = TryGetInt(body, "skillLevel", out var skillLevel);
+            bool unlockStages = body["unlockAllStages"]?.Value<bool?>() ?? false;
+            bool clearStages = body["clearAllStages"]?.Value<bool?>() ?? false;
             bool hasYPoint = TryGetInt(body, "ypoint", out var ypoint);
             bool hasYMoney = TryGetInt(body, "ymoney", out var ymoney);
             bool hasHitodama = TryGetInt(body, "hitodama", out var hitodama);
@@ -260,6 +377,32 @@ namespace Puniemu.Src.Server.ModMenu
                         await UDM.SetYwpUserAsync(gdkey, "ywp_user_data", data);
                     }
                 }
+                if (hasItem || hasAllItems)
+                {
+                    var items = await UDM.GetYwpUserAsync<string>(gdkey, "ywp_user_item");
+                    if (hasAllItems) items = SetAllItems(items, allItemsCount);
+                    if (hasItem) items = SetItemCount(items, itemId, itemCount);
+                    await UDM.SetYwpUserAsync(gdkey, "ywp_user_item", items);
+                }
+                if (hasYoukaiLevel)
+                {
+                    var yk = await UDM.GetYwpUserAsync<string>(gdkey, "ywp_user_youkai");
+                    await UDM.SetYwpUserAsync(gdkey, "ywp_user_youkai",
+                        SetYoukaiLevels(yk, youkaiLevel!));
+                    cfg.YoukaiLevel = youkaiLevel!;
+                }
+                if (hasSkillLevel)
+                {
+                    var sk = await UDM.GetYwpUserAsync<string>(gdkey, "ywp_user_youkai_skill");
+                    await UDM.SetYwpUserAsync(gdkey, "ywp_user_youkai_skill",
+                        SetSkillLevels(sk, skillLevel));
+                    cfg.YoukaiSkillLevel = Math.Clamp(skillLevel, 1, 7);
+                }
+                if (unlockStages || clearStages)
+                {
+                    await UDM.SetYwpUserAsync(gdkey, "ywp_user_stage", BuildStages(clearStages));
+                    await UDM.SetYwpUserAsync(gdkey, "ywp_user_map", BuildMaps());
+                }
                 if (unlockAll)
                 {
                     var save = CreateUserHandler.BuildAllYoukaiSave(cfg);
@@ -273,6 +416,12 @@ namespace Puniemu.Src.Server.ModMenu
             if (hasYMoney) { cfg.InitialYMoney = ymoney; applied.Add($"ymoney={ymoney}"); }
             if (hasHitodama) { cfg.InitialHitodama = hitodama; applied.Add($"hitodama={hitodama}"); }
             if (unlockAll) applied.Add("unlockAll");
+            if (hasItem) applied.Add($"item{itemId}={itemCount}");
+            if (hasAllItems) applied.Add($"allItems={allItemsCount}");
+            if (hasYoukaiLevel) applied.Add($"youkaiLevel={youkaiLevel}");
+            if (hasSkillLevel) applied.Add($"skillLevel={skillLevel}");
+            if (clearStages) applied.Add("clearAllStages");
+            else if (unlockStages) applied.Add("unlockAllStages");
 
             // Gacha settings (server-wide; not per account).
             bool poolDirty = false;
