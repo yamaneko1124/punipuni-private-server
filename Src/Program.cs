@@ -249,6 +249,8 @@ class Program
     static DateTime _resourceIndexBuiltAt = DateTime.MinValue;
     static readonly object _resourceIndexLock = new();
 
+    static bool _resourceIndexRebuilding;
+
     static bool TryFindResourceByBasename(string basename, out string? path)
     {
         lock (_resourceIndexLock)
@@ -264,6 +266,57 @@ class Program
                 path = null;
                 return false;
             }
+            if (_resourceBasenameIndex.Count > 0)
+            {
+                // A full scan of ~57k files takes seconds on a phone and
+                // holding the lock stalls every other resource request,
+                // which the client reports as a communication error
+                // mid-download. Rebuild in the background instead and
+                // answer this miss immediately.
+                if (!_resourceIndexRebuilding)
+                {
+                    _resourceIndexRebuilding = true;
+                    _resourceIndexBuiltAt = DateTime.UtcNow;
+                    _ = Task.Run(() =>
+                    {
+                        try { RebuildResourceIndex(); }
+                        finally { lock (_resourceIndexLock) { _resourceIndexRebuilding = false; } }
+                    });
+                }
+                path = null;
+                return false;
+            }
+            RebuildResourceIndexLocked();
+            if (_resourceBasenameIndex.TryGetValue(basename, out var rebuilt))
+            {
+                path = rebuilt;
+                return true;
+            }
+            path = null;
+            return false;
+        }
+    }
+
+    static void RebuildResourceIndex()
+    {
+        var index = BuildResourceIndex();
+        lock (_resourceIndexLock)
+        {
+            _resourceBasenameIndex = index;
+            _resourceIndexBuiltAt = DateTime.UtcNow;
+        }
+        Console.WriteLine($"resource basename index: {index.Count} files");
+    }
+
+    static void RebuildResourceIndexLocked()
+    {
+        _resourceBasenameIndex = BuildResourceIndex();
+        _resourceIndexBuiltAt = DateTime.UtcNow;
+        Console.WriteLine($"resource basename index: {_resourceBasenameIndex.Count} files");
+    }
+
+    static Dictionary<string, string> BuildResourceIndex()
+    {
             var index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var candidates = new[]
             {
@@ -280,17 +333,7 @@ class Program
                 }
                 if (index.Count > 0) break;
             }
-            _resourceBasenameIndex = index;
-            _resourceIndexBuiltAt = DateTime.UtcNow;
-            Console.WriteLine($"resource basename index: {index.Count} files");
-            if (index.TryGetValue(basename, out var rebuilt))
-            {
-                path = rebuilt;
-                return true;
-            }
-            path = null;
-            return false;
-        }
+            return index;
     }
 
     static void AssignResourceProxyHandlers(WebApplication app)
