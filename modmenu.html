@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puniemu Mod Menu</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#12121c; color:#eee; }
+  .wrap { max-width:560px; margin:0 auto; padding:16px 14px 48px; }
+  h1 { font-size:20px; margin:8px 0 2px; }
+  .sub { color:#9a9ab0; font-size:12px; margin-bottom:14px; line-height:1.6; }
+  .card { background:#1d1d2e; border:1px solid #33334d; border-radius:12px; padding:14px; margin-bottom:12px; }
+  .card h2 { font-size:14px; margin:0 0 10px; color:#b9b9ff; }
+  label { display:block; font-size:12px; color:#9a9ab0; margin:10px 0 4px; }
+  input, select { width:100%; padding:11px; border-radius:8px; border:1px solid #44445f;
+    background:#12121c; color:#fff; font-size:16px; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  button { width:100%; padding:12px; margin-top:12px; border:0; border-radius:8px;
+    background:#6c5cff; color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+  button.sub2 { background:#33334d; }
+  button:active { opacity:.8; }
+  .cur { font-size:13px; color:#cfcfe6; line-height:1.9; word-break:break-all; }
+  .cur b { color:#ffd76c; }
+  #msg { white-space:pre-wrap; font-size:13px; margin-top:10px; color:#8be28b; }
+  #msg.err { color:#ff8b8b; }
+  .weights { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .weights label { margin:4px 0 2px; text-align:center; }
+  .weights input { padding:8px 4px; font-size:14px; text-align:center; }
+  details summary { cursor:pointer; color:#b9b9ff; font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎛️ Puniemu Mod Menu</h1>
+  <div class="sub">
+    個人サーバー専用。変更は既存の全アカウント＋新規作成時の初期値に即時保存されます。<br>
+    ゲーム内への反映は<b>再ログイン</b>（またはユーザーデータを再取得する画面遷移）後です。
+    ガシャ一覧の表示変更はマスタ再取得（アプリ再起動など）後に反映されます。<br>
+    ※トンネルの警告ページ（Tunnel website ahead!）が出たら、進むボタンを押してから開いてください。
+  </div>
+
+  <div class="card">
+    <h2>認証</h2>
+    <label>トークン（初回のみ入力、端末に保存されます）</label>
+    <input id="token" type="password" autocomplete="off" placeholder="modmenu_token.txt の中身">
+    <button id="loadBtn">現在値を読み込む</button>
+    <div class="cur" id="state">未読み込み</div>
+  </div>
+
+  <div class="card">
+    <h2>数値変更</h2>
+    <label>対象アカウント（空欄＝全アカウント）</label>
+    <select id="userId"><option value="">全アカウント</option></select>
+    <label>ワイポ（Yポイント）</label>
+    <input id="ypoint" type="number" inputmode="numeric" min="0" max="999999999">
+    <label>Yマネー</label>
+    <input id="ymoney" type="number" inputmode="numeric" min="0" max="999999999">
+    <label>ひとだま（合計。5未満は時間回復で増えることがあります）</label>
+    <input id="hitodama" type="number" inputmode="numeric" min="0" max="999999999">
+    <button id="applyNums">数値を反映</button>
+    <div class="row">
+      <button id="presetMax" class="sub2">全部MAX</button>
+      <button id="presetYpoint" class="sub2">ワイポMAX</button>
+      <button id="presetHitodama" class="sub2">ひとだま999</button>
+    </div>
+    <button id="unlockAll" class="sub2">全キャラ再付与</button>
+  </div>
+
+  <div class="card">
+    <h2>ガシャ設定</h2>
+    <label>全ガシャ表示（コラボ・期間限定含む）</label>
+    <select id="showAll">
+      <option value="true">ON：全ガシャ常時表示・コイン無しでも実行可</option>
+      <option value="false">OFF：マスタの期間・価格どおり</option>
+    </select>
+    <label>排出プール</label>
+    <select id="poolMode">
+      <option value="choiceOrAll">choiceOrAll（専用プール優先）</option>
+      <option value="all">all（常に全キャラ）</option>
+      <option value="choice">choice（専用プールのみ）</option>
+    </select>
+    <label>わざMAX排出時</label>
+    <select id="maxedMode">
+      <option value="convert">convert（変換アイテム）</option>
+      <option value="reroll">reroll（未MAXまで引き直し）</option>
+    </select>
+    <label>価格上書き</label>
+    <div class="row">
+      <select id="priceType">
+        <option value="none">なし（マスタ価格）</option>
+        <option value="free">無料</option>
+        <option value="ymoney">Yマネー</option>
+        <option value="ypoint">ワイポ</option>
+      </select>
+      <input id="priceAmount" type="number" inputmode="numeric" min="0" placeholder="金額">
+    </div>
+    <details style="margin-top:12px">
+      <summary>レアリティ別ウェイト（確率）</summary>
+      <div class="weights" id="weights"></div>
+      <div class="sub">相対値です。0にするとそのレアリティは出ません。</div>
+    </details>
+    <button id="applyGacha">ガシャ設定を反映</button>
+  </div>
+
+  <div id="msg"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const RARITIES = ["E","D","C","B","A","S","SS","SSS","Z","ZZ","ZZZ","Z+","UZ","UZ+"];
+const weightsEl = $("weights");
+RARITIES.forEach((name, i) => {
+  const d = document.createElement("div");
+  d.innerHTML = `<label>${name}</label><input id="w${i+1}" type="number" step="any" min="0">`;
+  weightsEl.appendChild(d);
+});
+$("token").value = localStorage.getItem("modmenu_token") || "";
+
+function msg(text, err) {
+  $("msg").textContent = text;
+  $("msg").className = err ? "err" : "";
+}
+async function api(path, options) {
+  const token = $("token").value.trim();
+  localStorage.setItem("modmenu_token", token);
+  const res = await fetch(path, Object.assign({}, options, {
+    headers: { "Content-Type": "application/json", "X-Mod-Token": token }
+  }));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(res.status + " " + (data.error || "error"));
+  return data;
+}
+function render(state) {
+  const c = state.config;
+  const accs = state.accounts || [];
+  let html = `ガシャ: 全<b>${state.gachaCount}</b>件 / 期間内<b>${state.gachaInPeriod}</b>件` +
+    `（全表示 ${c.gacha.showAll ? "ON" : "OFF"}）<br>` +
+    `初期値: ワイポ <b>${c.initialYPoint.toLocaleString()}</b> / Yマネー <b>${c.initialYMoney.toLocaleString()}</b>` +
+    ` / ひとだま <b>${c.initialHitodama}</b><br>`;
+  accs.forEach(a => {
+    html += `${a.playerName || "(名前なし)"} (userId ${a.userId}): ワイポ <b>${a.ypoint.toLocaleString()}</b>` +
+      ` / Yマネー <b>${a.ymoney.toLocaleString()}</b> / ひとだま <b>${a.hitodama}</b> / 所持キャラ <b>${a.youkaiCount}</b><br>`;
+  });
+  if (!accs.length) html += "アカウントがまだありません（ゲームでキャラ作成後に再読み込み）";
+  $("state").innerHTML = html;
+  const sel = $("userId"), keep = sel.value;
+  sel.innerHTML = '<option value="">全アカウント</option>' +
+    accs.map(a => `<option value="${a.userId}">${a.playerName || a.userId} (${a.userId})</option>`).join("");
+  sel.value = keep;
+  const first = accs[0];
+  if (first) {
+    $("ypoint").value = first.ypoint;
+    $("ymoney").value = first.ymoney;
+    $("hitodama").value = first.hitodama;
+  }
+  $("showAll").value = String(c.gacha.showAll);
+  $("poolMode").value = c.gacha.poolMode;
+  $("maxedMode").value = c.gacha.maxedMode;
+  $("priceType").value = c.gacha.priceOverride ? c.gacha.priceOverride.type : "none";
+  $("priceAmount").value = c.gacha.priceOverride ? c.gacha.priceOverride.amount : "";
+  for (let r = 1; r <= 14; r++) $("w" + r).value = c.gacha.rarityWeights[String(r)] ?? 1;
+}
+async function load() {
+  try { render((await api("/admin/api", { method: "POST", body: JSON.stringify({action:"state"}) })).state); msg("読み込み完了"); }
+  catch (e) { msg("読み込み失敗: " + e.message + "（トークンを確認）", true); }
+}
+async function apply(body, label) {
+  try {
+    const data = await api("/admin/api", { method: "POST", body: JSON.stringify(Object.assign({action:"apply"}, body)) });
+    render(data.state);
+    msg(label + " 完了（対象アカウント " + data.accountsApplied + "件: " + data.applied.join(", ") +
+        "）\nゲーム側は再ログインで反映されます。");
+  } catch (e) { msg(label + " 失敗: " + e.message, true); }
+}
+$("loadBtn").onclick = load;
+$("applyNums").onclick = () => apply({
+  userId: $("userId").value || null,
+  ypoint: Number($("ypoint").value), ymoney: Number($("ymoney").value),
+  hitodama: Number($("hitodama").value)
+}, "数値反映");
+$("presetMax").onclick = () => apply({
+  userId: $("userId").value || null,
+  ypoint: 999999999, ymoney: 999999999, hitodama: 999
+}, "全部MAX");
+$("presetYpoint").onclick = () => apply({
+  userId: $("userId").value || null, ypoint: 999999999
+}, "ワイポMAX");
+$("presetHitodama").onclick = () => apply({
+  userId: $("userId").value || null, hitodama: 999
+}, "ひとだま999");
+$("unlockAll").onclick = () => {
+  if (confirm("全キャラを再付与します（所持・わざ・図鑑が初期付与状態に戻ります）。よろしいですか？"))
+    apply({ userId: $("userId").value || null, unlockAll: true }, "全キャラ再付与");
+};
+$("applyGacha").onclick = () => {
+  const weights = {};
+  for (let r = 1; r <= 14; r++) weights[String(r)] = Number($("w" + r).value);
+  const type = $("priceType").value;
+  apply({
+    gachaShowAll: $("showAll").value === "true",
+    gachaPoolMode: $("poolMode").value,
+    gachaMaxedMode: $("maxedMode").value,
+    priceOverrideSet: true,
+    priceOverride: type === "none" ? null : { type, amount: Number($("priceAmount").value || 0) },
+    rarityWeights: weights
+  }, "ガシャ設定反映");
+};
+if ($("token").value) load();
+</script>
+</body>
+</html>

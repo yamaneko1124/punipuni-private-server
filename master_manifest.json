@@ -1,0 +1,1012 @@
+{
+ "fetched_at": "2026-12-28T11:31:48.296604+09:00",
+ "appVer": "4.180.0",
+ "mstVersionMaster": 16958,
+ "tables": {
+  "ywp_mst_ads_play": {
+   "rows": 121,
+   "bytes": 7236,
+   "source": "getMaster"
+  },
+  "ywp_mst_beginner_deck": {
+   "rows": null,
+   "bytes": 5842,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_bgm_leader": {
+   "rows": 57,
+   "bytes": 2530,
+   "source": "getMaster"
+  },
+  "ywp_mst_bgm_loop": {
+   "rows": 461,
+   "bytes": 23578,
+   "source": "getMaster"
+  },
+  "ywp_mst_bingo_message": {
+   "rows": 189,
+   "bytes": 21069,
+   "source": "getMaster"
+  },
+  "ywp_mst_bingo_mission_param": {
+   "rows": 189,
+   "bytes": 2456,
+   "source": "getMaster"
+  },
+  "ywp_mst_bingo_sheet_param": {
+   "rows": 23,
+   "bytes": 867,
+   "source": "getMaster"
+  },
+  "ywp_mst_bonus_block": {
+   "rows": null,
+   "bytes": 1628,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_bonus_block_lot": {
+   "rows": null,
+   "bytes": 9558,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_box_reward": {
+   "rows": 22,
+   "bytes": 609,
+   "source": "getMaster"
+  },
+  "ywp_mst_box_reward_lot": {
+   "rows": 656,
+   "bytes": 17179,
+   "source": "getMaster"
+  },
+  "ywp_mst_coin_purchase_age_limit": {
+   "rows": null,
+   "bytes": 147,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_coin_purchase_master": {
+   "rows": 163,
+   "bytes": 13934,
+   "source": "getMaster"
+  },
+  "ywp_mst_conflate": {
+   "rows": 67,
+   "bytes": 2471,
+   "source": "getMaster"
+  },
+  "ywp_mst_conflate_campaign": {
+   "rows": null,
+   "bytes": 31,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_crystal_effect": {
+   "rows": null,
+   "bytes": 2033,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_dash_gear": {
+   "rows": null,
+   "bytes": 1302,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_dash_gimmick": {
+   "rows": null,
+   "bytes": 1555,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_deck": {
+   "rows": 10,
+   "bytes": 223,
+   "source": "getMaster"
+  },
+  "ywp_mst_drive_point": {
+   "rows": 125,
+   "bytes": 10515,
+   "source": "getMaster"
+  },
+  "ywp_mst_event": {
+   "rows": null,
+   "bytes": 24353,
+   "format": "json",
+   "source": "login"
+  },
+  "ywp_mst_event_addition": {
+   "rows": 4,
+   "bytes": 267,
+   "source": "getMaster"
+  },
+  "ywp_mst_event_block": {
+   "rows": null,
+   "bytes": 812484,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_condition": {
+   "rows": 6,
+   "bytes": 760,
+   "source": "login"
+  },
+  "ywp_mst_event_enemy_youkai_assist": {
+   "rows": 42,
+   "bytes": 3406,
+   "source": "getMaster"
+  },
+  "ywp_mst_event_friend_bonus": {
+   "rows": null,
+   "bytes": 1707,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_group_assist": {
+   "rows": null,
+   "bytes": 27,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_group_assist_disp": {
+   "rows": null,
+   "bytes": 31,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_level": {
+   "rows": null,
+   "bytes": 26,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_match": {
+   "rows": null,
+   "bytes": 32,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_point_buff": {
+   "rows": 6,
+   "bytes": 950,
+   "source": "getMaster"
+  },
+  "ywp_mst_event_point_buff_lv": {
+   "rows": 30,
+   "bytes": 797,
+   "source": "getMaster"
+  },
+  "ywp_mst_event_point_trade": {
+   "rows": null,
+   "bytes": 17293,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_point_trade_release": {
+   "rows": 393,
+   "bytes": 28164,
+   "source": "getMaster"
+  },
+  "ywp_mst_event_quest": {
+   "rows": 7,
+   "bytes": 727,
+   "source": "getMaster"
+  },
+  "ywp_mst_event_quest_sub": {
+   "rows": 46,
+   "bytes": 4913,
+   "source": "getMaster"
+  },
+  "ywp_mst_event_stage_assist": {
+   "rows": null,
+   "bytes": 277406,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_tutorial": {
+   "rows": 83,
+   "bytes": 1032,
+   "source": "getMaster"
+  },
+  "ywp_mst_event_tutorial_message": {
+   "rows": 741,
+   "bytes": 90414,
+   "source": "getMaster"
+  },
+  "ywp_mst_event_watch_assist": {
+   "rows": null,
+   "bytes": 26,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_watch_assist_effect": {
+   "rows": null,
+   "bytes": 1131,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_youkai_assist": {
+   "rows": null,
+   "bytes": 453764,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_event_youkai_assist_disp": {
+   "rows": 17,
+   "bytes": 4244,
+   "source": "getMaster"
+  },
+  "ywp_mst_exchange_reward": {
+   "rows": null,
+   "bytes": 54311,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_gacha": {
+   "rows": 345,
+   "bytes": 44034,
+   "source": "getMaster"
+  },
+  "ywp_mst_gacha_convert_item": {
+   "rows": 238,
+   "bytes": 3116,
+   "source": "getMaster"
+  },
+  "ywp_mst_gacha_youkai_choice": {
+   "rows": 13549,
+   "bytes": 209833,
+   "source": "getMaster"
+  },
+  "ywp_mst_game_block": {
+   "rows": null,
+   "bytes": 20032,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_game_rule_group": {
+   "rows": null,
+   "bytes": 13244,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_game_rule_param": {
+   "rows": null,
+   "bytes": 101535,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_game_shoot_gimmick_param": {
+   "rows": null,
+   "bytes": 17398,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_goku_effect": {
+   "rows": null,
+   "bytes": 1204,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_group_manage": {
+   "rows": 14,
+   "bytes": 167,
+   "source": "getMaster"
+  },
+  "ywp_mst_item": {
+   "rows": 1440,
+   "bytes": 207770,
+   "source": "getMaster"
+  },
+  "ywp_mst_l5id_status_reward": {
+   "rows": null,
+   "bytes": 3643,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_loading_message": {
+   "rows": 11,
+   "bytes": 961,
+   "source": "getMaster"
+  },
+  "ywp_mst_login_stamp": {
+   "rows": 250,
+   "bytes": 68010,
+   "source": "getMaster"
+  },
+  "ywp_mst_login_stamp_reward": {
+   "rows": 3803,
+   "bytes": 62658,
+   "source": "getMaster"
+  },
+  "ywp_mst_map": {
+   "rows": null,
+   "bytes": 90452,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_map_group": {
+   "rows": null,
+   "bytes": 11408,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_map_mob": {
+   "rows": null,
+   "bytes": 109011,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_medal_point_battle": {
+   "rows": null,
+   "bytes": 80,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_medal_point_trade": {
+   "rows": null,
+   "bytes": 3759,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_mission": {
+   "rows": 914,
+   "bytes": 138386,
+   "source": "getMaster"
+  },
+  "ywp_mst_myfave": {
+   "rows": null,
+   "bytes": 3173,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_myfave_message": {
+   "rows": null,
+   "bytes": 24943,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_myfave_reward": {
+   "rows": null,
+   "bytes": 5810,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_myfave_reward_repeat": {
+   "rows": null,
+   "bytes": 1184,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_aura": {
+   "rows": 56,
+   "bytes": 1819,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_bonus_candidate": {
+   "rows": 216,
+   "bytes": 34040,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_bonus_param": {
+   "rows": 684,
+   "bytes": 17126,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_color_palette": {
+   "rows": 32,
+   "bytes": 1699,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_param": {
+   "rows": 6,
+   "bytes": 126,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_parts_color": {
+   "rows": 1056,
+   "bytes": 11021,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_parts_shape": {
+   "rows": 72,
+   "bytes": 6504,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_parts_type": {
+   "rows": 8,
+   "bytes": 367,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_pos_effect": {
+   "rows": 8,
+   "bytes": 882,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_skill_candidate": {
+   "rows": 216,
+   "bytes": 63477,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_skill_effect": {
+   "rows": 3,
+   "bytes": 92,
+   "source": "getMaster"
+  },
+  "ywp_mst_mynyan_strong_skill_candidate": {
+   "rows": 216,
+   "bytes": 65225,
+   "source": "getMaster"
+  },
+  "ywp_mst_nyantos_block": {
+   "rows": null,
+   "bytes": 36407,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_nyantos_block_param": {
+   "rows": 44,
+   "bytes": 326,
+   "source": "getMaster"
+  },
+  "ywp_mst_player_codename": {
+   "rows": 210,
+   "bytes": 9985,
+   "source": "getMaster"
+  },
+  "ywp_mst_player_effect": {
+   "rows": 51,
+   "bytes": 4200,
+   "source": "getMaster"
+  },
+  "ywp_mst_player_icon": {
+   "rows": 922,
+   "bytes": 48810,
+   "source": "getMaster"
+  },
+  "ywp_mst_player_plate": {
+   "rows": 200,
+   "bytes": 16249,
+   "source": "getMaster"
+  },
+  "ywp_mst_player_title": {
+   "rows": 277,
+   "bytes": 5380,
+   "source": "getMaster"
+  },
+  "ywp_mst_production": {
+   "rows": 2,
+   "bytes": 61,
+   "source": "getMaster"
+  },
+  "ywp_mst_production_line": {
+   "rows": 10,
+   "bytes": 165,
+   "source": "getMaster"
+  },
+  "ywp_mst_production_material": {
+   "rows": 3,
+   "bytes": 159,
+   "source": "getMaster"
+  },
+  "ywp_mst_referral_reward": {
+   "rows": 11,
+   "bytes": 173,
+   "source": "getMaster"
+  },
+  "ywp_mst_rob_skill_effect": {
+   "rows": 98,
+   "bytes": 889,
+   "source": "getMaster"
+  },
+  "ywp_mst_score_attack_point_trade": {
+   "rows": null,
+   "bytes": 128845,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_serial_code_event": {
+   "rows": null,
+   "bytes": 15191,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_shock_wave": {
+   "rows": null,
+   "bytes": 40056,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_shop_hitodama_list": {
+   "rows": null,
+   "bytes": 435,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_shop_item_list": {
+   "rows": null,
+   "bytes": 15617,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_stage": {
+   "rows": 1599,
+   "bytes": 233478,
+   "source": "getMaster"
+  },
+  "ywp_mst_stage_condition": {
+   "rows": 58483,
+   "bytes": 2782214,
+   "source": "getMaster"
+  },
+  "ywp_mst_steal_compatibility_bonus": {
+   "rows": 20,
+   "bytes": 275,
+   "source": "getMaster"
+  },
+  "ywp_mst_steal_point": {
+   "rows": 948,
+   "bytes": 104818,
+   "source": "getMaster"
+  },
+  "ywp_mst_steal_reward_set": {
+   "rows": 240,
+   "bytes": 6964,
+   "source": "getMaster"
+  },
+  "ywp_mst_steal_skill_bonus": {
+   "rows": 120,
+   "bytes": 1535,
+   "source": "getMaster"
+  },
+  "ywp_mst_steal_time_rank": {
+   "rows": 21,
+   "bytes": 491,
+   "source": "getMaster"
+  },
+  "ywp_mst_tournament_continuous_win": {
+   "rows": 176,
+   "bytes": 3858,
+   "source": "getMaster"
+  },
+  "ywp_mst_treasure": {
+   "rows": 3088,
+   "bytes": 465239,
+   "source": "getMaster"
+  },
+  "ywp_mst_treasure_series": {
+   "rows": 386,
+   "bytes": 58556,
+   "source": "getMaster"
+  },
+  "ywp_mst_treasure_series_reward": {
+   "rows": 549,
+   "bytes": 10799,
+   "source": "getMaster"
+  },
+  "ywp_mst_trial_breed": {
+   "rows": null,
+   "bytes": 5044,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_trial_breed_buff": {
+   "rows": 5,
+   "bytes": 80,
+   "source": "getMaster"
+  },
+  "ywp_mst_trial_level_atk_down": {
+   "rows": 5,
+   "bytes": 74,
+   "source": "getMaster"
+  },
+  "ywp_mst_trial_rule": {
+   "rows": 116,
+   "bytes": 6539,
+   "source": "getMaster"
+  },
+  "ywp_mst_tutorial": {
+   "rows": null,
+   "bytes": 47391,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_tutorial_message": {
+   "rows": 3068,
+   "bytes": 357871,
+   "source": "getMaster"
+  },
+  "ywp_mst_version_master": {
+   "rows": 320,
+   "bytes": 9008,
+   "source": "login"
+  },
+  "ywp_mst_version_resource": {
+   "rows": 77132,
+   "bytes": 5216875,
+   "source": "getMaster"
+  },
+  "ywp_mst_watch": {
+   "rows": null,
+   "bytes": 29787,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_watch_effect": {
+   "rows": null,
+   "bytes": 24492,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_watch_manufact": {
+   "rows": null,
+   "bytes": 11352,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai": {
+   "rows": 4727,
+   "bytes": 3574729,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_bonus_effect": {
+   "rows": 3273,
+   "bytes": 323794,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_bonus_effect_exclude": {
+   "rows": null,
+   "bytes": 28,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_bonus_effect_group": {
+   "rows": 56,
+   "bytes": 315,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_bonus_effect_group_disp": {
+   "rows": 50,
+   "bytes": 2316,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_bonus_effect_level": {
+   "rows": 16177,
+   "bytes": 1629233,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_boss": {
+   "rows": 89,
+   "bytes": 24966,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_boss_block": {
+   "rows": 18,
+   "bytes": 1191,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_boss_gimmick": {
+   "rows": 207,
+   "bytes": 10180,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_compatibility": {
+   "rows": 32,
+   "bytes": 191,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_deck_effect": {
+   "rows": 4,
+   "bytes": 39,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_enemy_gimmick": {
+   "rows": null,
+   "bytes": 2758228,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_enemy_param": {
+   "rows": 10852,
+   "bytes": 482972,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_enemy_set": {
+   "rows": 23770,
+   "bytes": 562307,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_enemy_torituki": {
+   "rows": null,
+   "bytes": 844,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_group": {
+   "rows": null,
+   "bytes": 291840,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_group_view": {
+   "rows": 48,
+   "bytes": 2734,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_legend_release": {
+   "rows": 9,
+   "bytes": 2877,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_level": {
+   "rows": 945,
+   "bytes": 17365,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_level_open": {
+   "rows": 165,
+   "bytes": 2361,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_level_open_discount_period": {
+   "rows": null,
+   "bytes": 31,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_limit": {
+   "rows": null,
+   "bytes": 1065,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_logo": {
+   "rows": 84,
+   "bytes": 2653,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_pos_effect": {
+   "rows": 160,
+   "bytes": 18783,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_pos_effect_exclude": {
+   "rows": null,
+   "bytes": 27,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_skill": {
+   "rows": 2908,
+   "bytes": 497644,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_skill_group": {
+   "rows": 170,
+   "bytes": 1328,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_skill_group_disp": {
+   "rows": 23,
+   "bytes": 642,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_skill_level": {
+   "rows": 20250,
+   "bytes": 2424024,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_strong_skill": {
+   "rows": 1344,
+   "bytes": 312665,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_strong_skill_level": {
+   "rows": 6720,
+   "bytes": 335128,
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_transform": {
+   "rows": null,
+   "bytes": 3857,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_transform_level": {
+   "rows": null,
+   "bytes": 19220,
+   "format": "json",
+   "source": "getMaster"
+  },
+  "ywp_mst_youkai_view_2d": {
+   "rows": 2684,
+   "bytes": 127924,
+   "source": "getMaster"
+  }
+ },
+ "missing": [
+  "ywp_mst_big_boss",
+  "ywp_mst_big_boss_effect",
+  "ywp_mst_bingo_mission",
+  "ywp_mst_coin_purchase_present",
+  "ywp_mst_crystal_menu",
+  "ywp_mst_daily_card",
+  "ywp_mst_daily_event_map",
+  "ywp_mst_daily_event_mission",
+  "ywp_mst_event_ranking_reward",
+  "ywp_mst_gacha_lot",
+  "ywp_mst_game_const",
+  "ywp_mst_game_shoot",
+  "ywp_mst_game_shoot_gimmick_size",
+  "ywp_mst_goku_menu",
+  "ywp_mst_goku_story",
+  "ywp_mst_goku_youkai_intro",
+  "ywp_mst_goku_youkai_intro_release",
+  "ywp_mst_key_value",
+  "ywp_mst_nekomata",
+  "ywp_mst_nekomata_deduction",
+  "ywp_mst_nekomata_ink",
+  "ywp_mst_nekomata_map",
+  "ywp_mst_nekomata_scenario",
+  "ywp_mst_purchase_event",
+  "ywp_mst_purchase_item_cell_resource",
+  "ywp_mst_raid_boss",
+  "ywp_mst_score_attack",
+  "ywp_mst_score_attack_breed",
+  "ywp_mst_score_attack_item",
+  "ywp_mst_score_attack_league",
+  "ywp_mst_score_attack_reward",
+  "ywp_mst_score_attack_youkai_assist",
+  "ywp_mst_scoreatk_bonus_block_lot",
+  "ywp_mst_sound",
+  "ywp_mst_stage_training_clear_condition",
+  "ywp_mst_steal_double_up",
+  "ywp_mst_summary",
+  "ywp_mst_tournament_boss",
+  "ywp_mst_tournament_boss_block",
+  "ywp_mst_tournament_boss_gimmick",
+  "ywp_mst_trial_mission",
+  "ywp_mst_watch_vertical_frame",
+  "ywp_mst_youkai_collect",
+  "ywp_mst_youkai_collect_effect",
+  "ywp_mst_youkai_collect_reward",
+  "ywp_mst_youkai_enemy_item_lot",
+  "ywp_mst_youkai_friend_lot",
+  "ywp_mst_youkai_intro",
+  "ywp_mst_raid_boss_stage_relation",
+  "ywp_mst_gacha_lot_sub",
+  "ywp_mst_event_message",
+  "ywp_mst_game_enemy_set_rank",
+  "ywp_mst_tournament_point",
+  "ywp_mst_map_group_lot",
+  "ywp_mst_shoot_message",
+  "ywp_mst_map_guerilla_schedule",
+  "ywp_mst_dash_breed_bonus",
+  "ywp_mst_stage_analyze",
+  "ywp_mst_youkai_assist",
+  "ywp_mst_dash_part_random",
+  "ywp_mst_map_list",
+  "ywp_mst_purchase_banner",
+  "ywp_mst_shoot_reward_lot",
+  "ywp_mst_youkai_enemy_gimmick_desc",
+  "ywp_mst_medal_mission",
+  "ywp_mst_treasure_lot_id_select",
+  "ywp_mst_dash_part_group",
+  "ywp_mst_theme_success_bonus",
+  "ywp_mst_event_point_trade_need",
+  "ywp_mst_stage_schedule",
+  "ywp_mst_event_common_analyze",
+  "ywp_mst_drive_time_bonus",
+  "ywp_mst_trial_stage_relation",
+  "ywp_mst_youkai_enemy_hprate",
+  "ywp_mst_drive_reward_lot",
+  "ywp_mst_stage_relation",
+  "ywp_mst_collabo_consume",
+  "ywp_mst_goods_sale",
+  "ywp_mst_map_guerilla_time_type",
+  "ywp_mst_tournament_deck_forbit_lot",
+  "ywp_mst_game_reward_lot",
+  "ywp_mst_map_group_param",
+  "ywp_mst_shop_hitodama",
+  "ywp_mst_theme_lot",
+  "ywp_mst_treasure_series_stage_relation",
+  "ywp_mst_youkai_enemy_group",
+  "ywp_mst_youkai_view_2d_path",
+  "ywp_mst_game_shoot_mission_rate",
+  "ywp_mst_trial_youkai_enemy_gimmick",
+  "ywp_mst_dash_course",
+  "ywp_mst_coin_purchase_set",
+  "ywp_mst_shoot_skill_bonus",
+  "ywp_mst_ads_play_reward",
+  "ywp_mst_event_youkai_assist_desc",
+  "ywp_mst_limit_time",
+  "ywp_mst_purchase_group_resource",
+  "ywp_mst_youkai_id_convert",
+  "ywp_mst_game_shoot_drop",
+  "ywp_mst_tournament_treasure_lot",
+  "ywp_mst_medal_code_convert",
+  "ywp_mst_event_mission",
+  "ywp_mst_dash_enemy_group",
+  "ywp_mst_gacha_cnt_param",
+  "ywp_mst_raid_boss_gimmick",
+  "ywp_mst_purchase_group",
+  "ywp_mst_tournament_stage_lot",
+  "ywp_mst_mapdraw_stage_relation",
+  "ywp_mst_youkai_level_lock",
+  "ywp_mst_stage_condition_sub",
+  "ywp_mst_stage_list",
+  "ywp_mst_raid_boss_stage_lot",
+  "ywp_mst_locked_menu",
+  "ywp_mst_sale_period",
+  "ywp_mst_trial_map",
+  "ywp_mst_event_period_shoot",
+  "ywp_mst_medal_point_battle_lot",
+  "ywp_mst_trial_youkai_enemy_set",
+  "ywp_mst_rob_matching",
+  "ywp_mst_tournament_enemy_lot",
+  "ywp_mst_game_shoot_gimmick_layout",
+  "ywp_mst_vote_candidate",
+  "ywp_mst_myfave_draw_prize",
+  "ywp_mst_tournament_reward_lot",
+  "ywp_mst_event_period",
+  "ywp_mst_stage_coef",
+  "ywp_mst_dash_point",
+  "ywp_mst_gacha_stamp_id",
+  "ywp_mst_stage_level",
+  "ywp_mst_game_enemy_set_lot",
+  "ywp_mst_youkai_medal_apply",
+  "ywp_mst_trial_stage",
+  "ywp_mst_purchase_banner_resource",
+  "ywp_mst_game_shoot_course",
+  "ywp_mst_shop_item",
+  "ywp_mst_shoot_bonus",
+  "ywp_mst_steal_reward_lot",
+  "ywp_mst_tournament_message",
+  "ywp_mst_serial_code_reward",
+  "ywp_mst_tournament_enemy_drop",
+  "ywp_mst_campaign",
+  "ywp_mst_raid_boss_param",
+  "ywp_mst_vote_candidate_message",
+  "ywp_mst_gacha_capsule_lot",
+  "ywp_mst_event_period_mapdraw",
+  "ywp_mst_gachaprize_encryption",
+  "ywp_mst_youkai_bonus_effect_lot",
+  "ywp_mst_youkai_group_info",
+  "ywp_mst_gacha_banner",
+  "ywp_mst_tournament_battle",
+  "ywp_mst_event_info",
+  "ywp_mst_collabo",
+  "ywp_mst_gacha_lot_html",
+  "ywp_mst_raid_boss_appear_rate",
+  "ywp_mst_mynyan_shuffle_cost",
+  "ywp_mst_youkai_medal",
+  "ywp_mst_score_attack_league_weekly",
+  "ywp_mst_raid_boss_gimmick_set",
+  "ywp_mst_gacha_stamp_reward",
+  "ywp_mst_gachaprize_filepath",
+  "ywp_mst_gacha_youkai_level",
+  "ywp_mst_event_mapid",
+  "ywp_mst_trial_youkai_enemy_param",
+  "ywp_mst_gacha_stamp",
+  "ywp_mst_drive_reward_set",
+  "ywp_mst_supply",
+  "ywp_mst_stage_condition_list",
+  "ywp_mst_game_reward_set",
+  "ywp_mst_production_material_lot",
+  "ywp_mst_beginner_deck_youkai",
+  "ywp_mst_ads_play_cnt_reward",
+  "ywp_mst_dash_enemy_param",
+  "ywp_mst_gacha_cabinet",
+  "ywp_mst_bingo_mission_random_set",
+  "ywp_mst_youkai_compatibility_rarity_effect",
+  "ywp_mst_bingo_message_set",
+  "ywp_mst_gacha_continue_lot",
+  "ywp_mst_youkai_notice_inherent",
+  "ywp_mst_event_period_production",
+  "ywp_mst_production_prob_up_campaign",
+  "ywp_mst_nyantos_item_prob",
+  "ywp_mst_event_addition_lot"
+ ],
+ "errors": []
+}

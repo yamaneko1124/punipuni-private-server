@@ -1,0 +1,37 @@
+{
+  "initialYPoint": 999999999,
+  "initialYMoney": 999999999,
+  "initialHitodama": 5,
+  "unlockAllYoukai": true,
+  "youkaiLevel": "max",
+  "youkaiSkillLevel": 7,
+  "youkaiTypes": [
+    1,
+    1,
+    1
+  ],
+  "minRarity": 1,
+  "gacha": {
+    "poolMode": "choiceOrAll",
+    "rarityWeights": {
+      "1": 1.0,
+      "2": 1.0,
+      "3": 1.0,
+      "4": 1.0,
+      "5": 1.0,
+      "6": 2.0,
+      "7": 3.0,
+      "8": 5.0,
+      "9": 8.0,
+      "10": 12.0,
+      "11": 15.0,
+      "12": 20.0,
+      "13": 15.0,
+      "14": 10.0
+    },
+    "priceOverride": null,
+    "maxedMode": "convert",
+    "customYoukaiIds": [],
+    "showAll": true
+  }
+}
