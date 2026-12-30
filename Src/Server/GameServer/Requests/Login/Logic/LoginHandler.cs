@@ -54,6 +54,14 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
             if (userMap.Items.All(x => x.MapId != 1001))
                 userMap.Items.Add(new() { MapId = 1001, IsUnlocked = 1, FriendCount = 0 });
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_map", userMap.ToString());
+            // Repair accounts created with codenameId 0 (master ids start at 1).
+            var loginUserData = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<YwpUserData>(deserialized.Gdkey, "ywp_user_data");
+            if (loginUserData != null && loginUserData.CodeNameID == 0)
+            {
+                loginUserData.CodeNameID = 1;
+                await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_data", loginUserData);
+                Console.WriteLine("login: repaired codenameId 0 -> 1");
+            }
             //Construct response
             CommonLoginResponse res = new CommonLoginResponse();
             if (DataManager.Logic.DataManager.IsWibWob)

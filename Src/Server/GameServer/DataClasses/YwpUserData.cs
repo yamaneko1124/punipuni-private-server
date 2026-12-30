@@ -215,6 +215,7 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
             this.LimitTimeSaleEndDt = "";
             this.EquipWatchID = 10101;
             this.PlateID = 1;
+            this.CodeNameID = 1;
             this.EffectID = 1;
         }
 
