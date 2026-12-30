@@ -37,7 +37,13 @@ def log(msg):
 
 def proxy_connect(host, port):
     """プロキシ経由で接続し (socket, CONNECT応答の余りバイト) を返す。"""
-    proxy = urlparse(os.environ.get("https_proxy") or os.environ["HTTPS_PROXY"])
+    proxy_url = os.environ.get("https_proxy") or os.environ.get("HTTPS_PROXY")
+    if not proxy_url:
+        # プロキシ無しの普通のLinux: 直接接続
+        s = socket.create_connection((host, port), timeout=20)
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        return s, b""
+    proxy = urlparse(proxy_url)
     s = socket.create_connection((proxy.hostname, proxy.port or 3128), timeout=20)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
     auth = ""
