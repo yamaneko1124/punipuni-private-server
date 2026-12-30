@@ -25,7 +25,7 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
        
         // Constant.
         [JsonProperty("shopSaleList")]
-        public List<int>? ShopSaleList { get; set; }
+        public List<int> ShopSaleList { get; set; } = new();
 
         // Constant.
         [JsonProperty("ymoneyShopSaleList")]
@@ -33,7 +33,7 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
 
         // Constant.
         [JsonProperty("hitodamaShopSaleList")]
-        public List<int>? HitodamaShopSaleList { get; set; }
+        public List<int> HitodamaShopSaleList { get; set; } = new();
 
         // Always empty.
         [JsonProperty("ywpToken")]
@@ -70,13 +70,20 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
                 var jsonProp = field.GetCustomAttribute<JsonPropertyAttribute>();
                 if (jsonProp == null || string.IsNullOrWhiteSpace(jsonProp.PropertyName))
                     continue;
-
-                var key = jsonProp.PropertyName;
-                var value = field.GetValue(this);
-
-                dict[key] = value!;
+                dict[jsonProp.PropertyName] = field.GetValue(this)!;
             }
-
+            // Properties too: resultCode/nextScreenType/resultType/mstVersionVer
+            // were missing from dict responses, which the client treats as an
+            // inconsistent response (rc error).
+            foreach (var prop in type.GetProperties(BindingFlags.Instance | BindingFlags.Public))
+            {
+                var jsonProp = prop.GetCustomAttribute<JsonPropertyAttribute>();
+                if (jsonProp == null || string.IsNullOrWhiteSpace(jsonProp.PropertyName))
+                    continue;
+                dict[jsonProp.PropertyName] = prop.GetValue(this)!;
+            }
+            if (dict.TryGetValue("mstVersionVer", out var mv) && (mv == null || (int)mv == 0))
+                dict["mstVersionVer"] = MstVersionMaster;
             return dict;
         }
 

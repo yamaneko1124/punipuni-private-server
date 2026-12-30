@@ -11,9 +11,11 @@ namespace Puniemu.Src.Server.GameServer.Requests.DefaultHandler.Logic
             try
             {
                 var path = ctx.Request.Path;
-                var formattedMsg = $"Unimplemented request:\n{path}";
-                var msgStruct = new MsgBoxResponse(formattedMsg, DataManager.Logic.DataManager.ServerName!);
-                var msgJson = JsonConvert.SerializeObject(msgStruct);
+                Console.WriteLine($"unimplemented request (success shape returned): {path}");
+                // Success shape, not an error dialog: unknown endpoints must
+                // not surface as rc/communication errors in the client.
+                var res = new CommonResponse { ResultCode = 0, NextScreenType = 0, ResultType = 0 };
+                var msgJson = JsonConvert.SerializeObject(await res.ToDictionary());
                 var encrypted = NHNCrypt.Logic.NHNCrypt.EncryptResponse(msgJson);
                 ctx.Response.Headers.ContentType = "application/json";
                 await ctx.Response.WriteAsync(encrypted);
