@@ -268,21 +268,10 @@ class Program
             }
             if (_resourceBasenameIndex.Count > 0)
             {
-                // A full scan of ~57k files takes seconds on a phone and
-                // holding the lock stalls every other resource request,
-                // which the client reports as a communication error
-                // mid-download. Rebuild in the background instead and
-                // answer this miss immediately.
-                if (!_resourceIndexRebuilding)
-                {
-                    _resourceIndexRebuilding = true;
-                    _resourceIndexBuiltAt = DateTime.UtcNow;
-                    _ = Task.Run(() =>
-                    {
-                        try { RebuildResourceIndex(); }
-                        finally { lock (_resourceIndexLock) { _resourceIndexRebuilding = false; } }
-                    });
-                }
+                // Never rescan while serving: a full scan of ~57k files
+                // saturates a phone CPU for seconds and the client
+                // reports a communication error mid-download. Newly
+                // extracted materials are picked up on server restart.
                 path = null;
                 return false;
             }
