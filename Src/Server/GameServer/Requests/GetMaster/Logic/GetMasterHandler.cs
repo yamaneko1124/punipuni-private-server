@@ -79,7 +79,10 @@ namespace Puniemu.Src.Server.GameServer.Requests.GetMaster.Logic
                 }
                 else
                 {
-                    Console.WriteLine("warn not foudn : " + tblName);
+                    // Newer clients request tables our master does not have.
+                    // Omitting them crashes map load; send an empty table.
+                    Console.WriteLine("warn not foudn (empty table sent): " + tblName);
+                    MasterDataJson[tblName] = new Newtonsoft.Json.Linq.JObject { ["tableData"] = "" };
                 }
             }
             var outResponse = NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(MasterDataJson));
