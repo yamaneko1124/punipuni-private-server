@@ -285,7 +285,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 case "ywp_user_icon_budge": return "9000|5*5|1*2000|0*10|1*2007|1*2008|1*2009|1*2010|0*9004|21*9003|0*9007|0*9008|0*9009|0*10959|0*20959|0";
                 case "ywp_user_menufunc": return "";
                 case "ywp_user_mission": return "";
-                case "ywp_user_stage": return "";
+                case "ywp_user_stage": return MasterStageData.InitialUserStageTable();
                 case "ywp_user_shop_item_remain_cnt": return "";
                 case "ywp_user_hist_total": return "";
                 case "ywp_user_hist_youkai_daily": return "";

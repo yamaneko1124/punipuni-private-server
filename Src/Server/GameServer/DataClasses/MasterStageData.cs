@@ -8,6 +8,7 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
     public class NecessaryMasterStageDataItem
     {
         public long StageId;
+        public long MapId;
         public int StageType;
         //unused in wibwob
         public int BattleType;
@@ -62,6 +63,16 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
             }
         }
 
+
+        // Initial ywp_user_stage rows: every stage of map 1, unlocked/uncleared.
+        // An empty table crashes the client while loading the map.
+        public static string InitialUserStageTable()
+        {
+            var rows = StageItems.Where(x => x.MapId == 1)
+                .Select(x => $"{x.StageId}|0|0|0|0|0|0|0");
+            return string.Join("*", rows);
+        }
+
         private static void InitCond()
         {
             var data = DataManager.Logic.DataManager.GameDataManager!.GamedataCache["ywp_mst_stage_condition"];
@@ -104,6 +115,7 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
                     built.Add(new NecessaryMasterStageDataItem
                     {
                         StageId = item.StageId,
+                        MapId = item.MapId,
                         StageType = item.StageType,
                         BattleType = 0,
                         StarCondIDs = [item.StarCond1, item.StarCond2, item.StarCond3],
@@ -124,6 +136,7 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
                     built.Add(new NecessaryMasterStageDataItem
                     {
                         StageId = item.StageID,
+                        MapId = 0,
                         StageType = item.StageType,
                         BattleType = 0,
                         StarCondIDs = [item.StarCond1, item.StarCond2, item.StarCond3],

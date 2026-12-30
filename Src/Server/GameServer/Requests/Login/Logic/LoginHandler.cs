@@ -77,6 +77,16 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
             //for now for testing just add puni login tables, similar anyway
             await GeneralUtils.AddTablesToResponse(Consts.LOGIN_TABLES_PUNI,resdict!,true,deserialized!.Gdkey!);
             resdict["ywp_user_map"] = userMap.ToString();
+            // Repair accounts created before stage seeding existed:
+            // empty ywp_user_stage crashes the client on map load.
+            var userStage = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_stage");
+            if (string.IsNullOrEmpty(userStage))
+            {
+                var seeded = MasterStageData.InitialUserStageTable();
+                await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized!.Gdkey!, "ywp_user_stage", seeded);
+                resdict["ywp_user_stage"] = seeded;
+                Console.WriteLine("login: seeded empty ywp_user_stage");
+            }
             //Set last login time to now
             acc.LastLoginTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             var encryptedRes = NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(resdict));
