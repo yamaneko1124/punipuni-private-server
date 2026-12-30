@@ -1,0 +1,5 @@
+bin/
+obj/
+data/*.json
+*.log
+modmenu_token.txt

@@ -1,0 +1,1 @@
+{"tableData": "1145|0|1|28301|bu_char_600|100|1800|e_all_text_258_headline01_01|1*1210|0|1|28801|bu_char_600|100|1800|e_all_text_258_headline01_04|1*1264|0|1|29401|bu_char_600|100|1800|e_all_text_258_headline01_01|1*1371|0|1|30201|bu_char_600|100|1800|e_all_text_258_headline01_04|1"}
