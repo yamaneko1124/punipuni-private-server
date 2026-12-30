@@ -2,7 +2,7 @@
   "initialYPoint": 999999999,
   "initialYMoney": 999999999,
   "initialHitodama": 5,
-  "unlockAllYoukai": true,
+  "unlockAllYoukai": false,
   "youkaiLevel": "max",
   "youkaiSkillLevel": 7,
   "youkaiTypes": [
