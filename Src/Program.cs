@@ -241,31 +241,57 @@ class Program
     // Basename -> full path index over data/resource_cache/. The cache is
     // laid out by category (sound/, image/, skill/, ...) while the client
     // requests eal1.0.3/<date>/<file>, so misses fall back to a basename
-    // lookup. Built once on first use.
-    static readonly Lazy<Dictionary<string, string>> ResourceBasenameIndex = new(() =>
+    // lookup. Rebuilt on a miss when the last build is over 30s old, so
+    // extracting punidata into data/resource_cache/ while the server is
+    // already running takes effect without a restart (an index built
+    // before the extraction would otherwise stay empty forever).
+    static Dictionary<string, string> _resourceBasenameIndex = new(StringComparer.OrdinalIgnoreCase);
+    static DateTime _resourceIndexBuiltAt = DateTime.MinValue;
+    static readonly object _resourceIndexLock = new();
+
+    static bool TryFindResourceByBasename(string basename, out string? path)
     {
-        var index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        var root = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "data", "resource_cache");
-        // ContentRoot is the server dir when run via start_hosted.sh; also
-        // try the working directory layout.
-        var candidates = new[]
+        lock (_resourceIndexLock)
         {
-            Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "data", "resource_cache")),
-            Path.GetFullPath(root),
-        };
-        foreach (var candidate in candidates)
-        {
-            if (!Directory.Exists(candidate)) continue;
-            foreach (var file in Directory.EnumerateFiles(candidate, "*", SearchOption.AllDirectories))
+            if (_resourceBasenameIndex.TryGetValue(basename, out var hit) && File.Exists(hit))
             {
-                var name = Path.GetFileName(file);
-                if (!index.ContainsKey(name)) index[name] = file;
+                path = hit;
+                return true;
             }
-            if (index.Count > 0) break;
+            if ((DateTime.UtcNow - _resourceIndexBuiltAt).TotalSeconds < 30
+                && _resourceIndexBuiltAt != DateTime.MinValue)
+            {
+                path = null;
+                return false;
+            }
+            var index = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var candidates = new[]
+            {
+                Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "data", "resource_cache")),
+                Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "data", "resource_cache")),
+            };
+            foreach (var candidate in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                if (!Directory.Exists(candidate)) continue;
+                foreach (var file in Directory.EnumerateFiles(candidate, "*", SearchOption.AllDirectories))
+                {
+                    var name = Path.GetFileName(file);
+                    if (!index.ContainsKey(name)) index[name] = file;
+                }
+                if (index.Count > 0) break;
+            }
+            _resourceBasenameIndex = index;
+            _resourceIndexBuiltAt = DateTime.UtcNow;
+            Console.WriteLine($"resource basename index: {index.Count} files");
+            if (index.TryGetValue(basename, out var rebuilt))
+            {
+                path = rebuilt;
+                return true;
+            }
+            path = null;
+            return false;
         }
-        Console.WriteLine($"resource basename index: {index.Count} files");
-        return index;
-    });
+    }
 
     static void AssignResourceProxyHandlers(WebApplication app)
     {
@@ -293,7 +319,8 @@ class Program
 
             var isHead = ctx.Request.Method == "HEAD";
             if (!File.Exists(cachePath)
-                && ResourceBasenameIndex.Value.TryGetValue(Path.GetFileName(filePath), out var indexedPath))
+                && TryFindResourceByBasename(Path.GetFileName(filePath), out var indexedPath)
+                && indexedPath != null)
             {
                 cachePath = indexedPath;
             }
