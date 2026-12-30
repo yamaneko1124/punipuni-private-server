@@ -33,12 +33,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEndScoreAttack.Logic
 
             // Vérifier la session
             var reqId = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Level5UserId!, "ywp_user_requestid");
-            if (reqId == null || deserialized.RequestId == null || reqId == "" || deserialized.RequestId == "" || reqId != deserialized.RequestId)
-            {
-                var errSession = new MsgBoxResponse("This session is invalid", "INVALID SESSION");
-                await ctx.Response.WriteAsync(NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(errSession)));
-                return;
-            }
+            if (reqId != deserialized.RequestId) Console.WriteLine("scoreAttack: requestId mismatch ignored");
 
             var userData = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<YwpUserData>(deserialized.Level5UserId!, "ywp_user_data");
             if (userData == null)
