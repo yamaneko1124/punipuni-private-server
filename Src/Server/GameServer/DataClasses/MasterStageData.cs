@@ -64,12 +64,27 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
         }
 
 
-        // Initial ywp_user_stage rows: every stage of map 1001, unlocked/uncleared.
+        // All map ids from ywp_mst_map master (122 maps, first is 1001).
+        public static List<long> AllMapIds()
+        {
+            var data = DataManager.Logic.DataManager.GameDataManager!.GamedataCache["ywp_mst_map"];
+            var obj = JObject.Parse(data);
+            var ids = new List<long>();
+            if (obj["data"] is JArray arr)
+                foreach (var it in arr)
+                    if (it["mapId"] != null) ids.Add(it["mapId"]!.Value<long>());
+            return ids.Distinct().ToList();
+        }
+
+        // ywp_user_map rows for every master map, unlocked.
+        public static string AllUserMapTable()
+            => string.Join("*", AllMapIds().Select(id => $"{id}|1|0"));
+
+        // ywp_user_stage rows for every master stage, unlocked/uncleared.
         // An empty table crashes the client while loading the map.
         public static string InitialUserStageTable()
         {
-            var rows = StageItems.Where(x => x.MapId == 1001)
-                .Select(x => $"{x.StageId}|0|0|0|0|0|0|0");
+            var rows = StageItems.Select(x => $"{x.StageId}|0|0|0|0|0|0|0");
             return string.Join("*", rows);
         }
 
