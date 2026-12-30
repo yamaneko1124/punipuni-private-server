@@ -144,18 +144,18 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             tables.Add("ywp_user_stage_rank", new List<object> {});
             tables.Add("ywp_user_stage_relation_progress", new List<object> {});
             tables.Add("ywp_user_steal_progress", new List<object> {});
-            tables.Add("ywp_user_league_rank", null);
+            tables.Add("ywp_user_league_rank", "");
 
             // string
-            tables.Add("ywp_user_gacha_stamp", null);
-            tables.Add("ywp_user_youkai_strong_skill", null);
-            tables.Add("ywp_user_youkai_legend_release_history", null);
-            tables.Add("ywp_user_treasure_series", null);
-            tables.Add("ywp_user_treasure", null);
-            tables.Add("ywp_user_shop_item_unlock", null);
+            tables.Add("ywp_user_gacha_stamp", "");
+            tables.Add("ywp_user_youkai_strong_skill", "");
+            tables.Add("ywp_user_youkai_legend_release_history", "");
+            tables.Add("ywp_user_treasure_series", "");
+            tables.Add("ywp_user_treasure", "");
+            tables.Add("ywp_user_shop_item_unlock", "");
             tables.Add("ywp_user_item", $"80101|{Puniemu.Src.DataManager.Logic.PuniConfig.Instance.InitialYPoint}");
-            tables.Add("ywp_user_event_progress", null);
-            tables.Add("ywp_user_conflate", null);
+            tables.Add("ywp_user_event_progress", "");
+            tables.Add("ywp_user_conflate", "");
 
 
             // tables
