@@ -137,8 +137,11 @@ def main():
     backoff = 5
     while not stop.is_set():
         try:
-            with urllib.request.urlopen(
-                f"https://localtunnel.me/{SUBDOMAIN}", timeout=20) as r:
+            req = urllib.request.Request(
+                f"https://localtunnel.me/{SUBDOMAIN}",
+                headers={"User-Agent": "localtunnel-client/1.0",
+                         "Bypass-Tunnel-Reminder": "1"})
+            with urllib.request.urlopen(req, timeout=20) as r:
                 info = json.loads(r.read())
             log(f"tunnel: {info['url']} port={info['port']} "
                 f"max_conn={info['max_conn_count']}")
@@ -173,6 +176,7 @@ def main():
         except Exception as e:  # noqa: BLE001
             log(f"tunnel setup error: {e}; retrying in {backoff}s")
             time.sleep(backoff)
+            backoff = min(backoff * 2, 120)
             backoff = min(backoff * 2, 60)
 
 
