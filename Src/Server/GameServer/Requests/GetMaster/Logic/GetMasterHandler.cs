@@ -32,6 +32,20 @@ namespace Puniemu.Src.Server.GameServer.Requests.GetMaster.Logic
             return UnmarshalCache[jsonName];
         }
 
+        static int MasterVersion(string tbl)
+        {
+            try
+            {
+                var vm = DataManager.Logic.DataManager.GameDataManager!.GamedataCache["ywp_mst_version_master"];
+                var td = Newtonsoft.Json.Linq.JObject.Parse(vm)["tableData"]!.ToString();
+                foreach (var row in td.Split('*'))
+                {
+                    var f = row.Split('|');
+                    if (f.Length >= 2 && f[0] == tbl) return int.Parse(f[1]);
+                }
+            } catch { }
+            return 1;
+        }
         public static async Task HandleAsync(HttpContext ctx)
         {
             ctx.Response.ContentType = "application/json";
@@ -75,12 +89,32 @@ namespace Puniemu.Src.Server.GameServer.Requests.GetMaster.Logic
                 if (DataManager.Logic.DataManager.GameDataManager!.GamedataCache.ContainsKey(tblName))
                 {
                     var selectedJsonUnmarshalled = UnmarshalOrGetFromCache(tblName, DataManager.Logic.DataManager.GameDataManager.GamedataCache[tblName]);
+                    // Official returns null for known-but-empty tables and
+                    // always includes version from version_master.
+                    if (selectedJsonUnmarshalled is Newtonsoft.Json.Linq.JObject jo)
+                    {
+                        if (jo["tableData"]?.ToString() == "" && jo["version"] == null && tblName == "ywp_mst_key_value")
+                        {
+                            MasterDataJson[tblName] = null;
+                            continue;
+                        }
+                        if (jo["version"] == null)
+                        {
+                            var clone = (Newtonsoft.Json.Linq.JObject)jo.DeepClone();
+                            clone["version"] = MasterVersion(tblName);
+                            MasterDataJson[tblName] = clone;
+                            continue;
+                        }
+                    }
                     MasterDataJson[tblName] = selectedJsonUnmarshalled;
                 }
                 else
                 {
-                    // Official omits tables it does not deliver; do the same.
-                    Console.WriteLine("warn not foudn: " + tblName);
+                    // Official returns null for these, omits the rest.
+                    if (tblName is "ywp_mst_daily_card" or "ywp_mst_gacha_box_cnt" or "ywp_mst_gacha_box_promotion" or "ywp_mst_key_value" or "ywp_mst_stage_training_clear_condition")
+                        MasterDataJson[tblName] = null;
+                    else
+                        Console.WriteLine("warn not foudn: " + tblName);
                 }
             }
             var outResponse = NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(MasterDataJson));
