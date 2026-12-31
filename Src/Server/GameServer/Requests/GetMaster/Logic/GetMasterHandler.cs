@@ -75,28 +75,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.GetMaster.Logic
                 if (DataManager.Logic.DataManager.GameDataManager!.GamedataCache.ContainsKey(tblName))
                 {
                     var selectedJsonUnmarshalled = UnmarshalOrGetFromCache(tblName, DataManager.Logic.DataManager.GameDataManager.GamedataCache[tblName]);
-                    if (tblName == "ywp_mst_version_resource" && selectedJsonUnmarshalled is Newtonsoft.Json.Linq.JObject vrObj && vrObj["tableData"] != null)
-                    {
-                        // Force the client to fetch every resource on first
-                        // download: mark all entries as newest.
-                        var rows = vrObj["tableData"]!.ToString().Split('*');
-                        for (int i = 0; i < rows.Length; i++)
-                        {
-                            var f = rows[i].Split('|');
-                            if (f.Length >= 7) { f[3] = "2612312359"; f[5] = "4.181.0"; rows[i] = string.Join("|", f); }
-                        }
-                        var clone = (Newtonsoft.Json.Linq.JObject)vrObj.DeepClone();
-                        clone["tableData"] = string.Join("*", rows);
-                        MasterDataJson[tblName] = clone;
-                    }
-                    else MasterDataJson[tblName] = selectedJsonUnmarshalled;
+                    MasterDataJson[tblName] = selectedJsonUnmarshalled;
                 }
                 else
                 {
-                    // Newer clients request tables our master does not have.
-                    // Omitting them crashes map load; send an empty table.
-                    Console.WriteLine("warn not foudn (empty table sent): " + tblName);
-                    MasterDataJson[tblName] = new Newtonsoft.Json.Linq.JObject { ["tableData"] = "" };
+                    // Official omits tables it does not deliver; do the same.
+                    Console.WriteLine("warn not foudn: " + tblName);
                 }
             }
             var outResponse = NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(MasterDataJson));

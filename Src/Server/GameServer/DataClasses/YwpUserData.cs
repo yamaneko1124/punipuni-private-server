@@ -131,6 +131,10 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
         public string LimitTimeSaleEndDt { get; set; }
 
         // ID of the equipped watch. Initialized to 0.
+        [JsonProperty("webCode")]
+        public string WebCode { get; set; } = "";
+        [JsonProperty("lastRenameDt")]
+        public long LastRenameDt { get; set; }
         [JsonProperty("equipWatchId")]
         public int EquipWatchID { get; set; }
 
@@ -209,7 +213,7 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
             this.Hitodama = initialHitodama - this.FreeHitodama;
             this.EventPointUpItemRemainSec = 0;
             this.TodaysRemainSec = GetRemainingSecondsInDay();
-            this.WeeklyFreeFlag = 0;
+            this.WeeklyFreeFlag = 1;
             this.UsingItemList = new List<object>();
             this.HitodamaRecoverSec = 0;
             this.LimitTimeSaleEndDt = "";
