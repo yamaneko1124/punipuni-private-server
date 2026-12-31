@@ -1,0 +1,1 @@
+{"data": [{"scoreAttackId": 1068, "itemId": 101, "itemType": 1, "itemCnt": 1, "needPoint": 0}], "version": 124}

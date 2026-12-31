@@ -64,10 +64,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.StartScoreAttack.Logic
                 {
                     var deckData = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(req.Level5UserId!, "ywp_user_youkai_deck");
                     var youkaiData = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(req.Level5UserId!, "ywp_user_youkai");
+                    var skillData = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(req.Level5UserId!, "ywp_user_youkai_skill") ?? "";
+                    var sSkillData = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(req.Level5UserId!, "ywp_user_youkai_strong_skill") ?? "";
 
                     if (deckData != null && youkaiData != null)
                     {
-                        BuildUserYoukaiList(res, deckData, youkaiData);
+                        BuildUserYoukaiList(res, deckData, youkaiData, skillData, sSkillData);
                     }
 
                     await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(req.Level5UserId!, "ywp_user_requestid", requestId);
@@ -118,11 +120,14 @@ namespace Puniemu.Src.Server.GameServer.Requests.StartScoreAttack.Logic
             }
         }
 
-        private static void BuildUserYoukaiList(StartScoreAttackResponse response, string deckData, string youkaiData)
+        private static void BuildUserYoukaiList(StartScoreAttackResponse response, string deckData, string youkaiData, string skillData, string sSkillData)
         {
             try
             {
                 var youkaiParser = new TableParser.Logic.TableParser(youkaiData);
+                var skillParser = new TableParser.Logic.TableParser(skillData);
+                var sSkillParser = new TableParser.Logic.TableParser(sSkillData);
+                int LvOf(TableParser.Logic.TableParser t, string id) { var i = t.FindIndex(new[]{id}); return i==-1?0:int.Parse(t.Table[i][1]); }
                 string[] userDeck = deckData.Split('|');
                 var userYoukaiList = new List<Dictionary<string, object>>();
 
@@ -136,8 +141,8 @@ namespace Puniemu.Src.Server.GameServer.Requests.StartScoreAttack.Logic
                         var youkaiInfo = new Dictionary<string, object>
                         {
                             ["youkaiId"] = int.Parse(youkaiId),
-                            ["skillLv"] = 1,
-                            ["sSkillLv"] = 1, 
+                            ["skillLv"] = Math.Max(1, LvOf(skillParser, youkaiId)),
+                            ["sSkillLv"] = LvOf(sSkillParser, youkaiId), 
                             ["hp"] = int.Parse(youkaiParser.Table[yokaiInfoIndex][3]),
                             ["atkPower"] = int.Parse(youkaiParser.Table[yokaiInfoIndex][4])
                         };

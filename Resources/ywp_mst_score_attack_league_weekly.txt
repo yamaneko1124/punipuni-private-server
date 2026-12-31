@@ -1,0 +1,1 @@
+{"data": [{"leagueId": 5, "weekSeq": 0}], "version": 77}

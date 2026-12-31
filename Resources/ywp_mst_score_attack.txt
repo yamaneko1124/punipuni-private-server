@@ -1,0 +1,1 @@
+{"data": [{"scoreAttackId": 1068, "leagueId": 5, "startDt": "2000-01-01 00:00:00", "endDt": "2099-12-31 23:59:59", "startSec": 0, "endSec": 4102444799, "description": "スコアアタック", "bigBossId": 0, "breedId": 0}], "version": 254}

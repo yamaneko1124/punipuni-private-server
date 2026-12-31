@@ -53,9 +53,10 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEndScoreAttack.Logic
 
 
             // Edit total best score
-            var hist_total = new TableParser.Logic.TableParser(await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Level5UserId!, "ywp_user_hist_total"));
-            hist_total.Table[0][21] = "2025-09-18 01:16:35";
-            hist_total.Table[0][22] = "2258";
+            var hist_total = new TableParser.Logic.TableParser(await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Level5UserId!, "ywp_user_hist_total") ?? "");
+            if (hist_total.Table.Count() < 1) hist_total.Table.Add(new string[23]);
+            if (hist_total.Table[0].Length < 23) { var r = new string[23]; Array.Copy(hist_total.Table[0], r, hist_total.Table[0].Length); for (int i = hist_total.Table[0].Length; i < 23; i++) r[i] = "0"; hist_total.Table[0] = r; }
+            if (!long.TryParse(hist_total.Table[0][22], out _)) hist_total.Table[0][22] = "0";
             var total_bestScore = long.Parse(hist_total.Table[0][22]);
             bool isNewRecord = false;
             if (deserialized.Score > total_bestScore)
@@ -68,8 +69,10 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEndScoreAttack.Logic
             res.UserGameResultData.TotalHighScore = total_bestScore;
 
             // Edit weekly best score
-            var hist_weekly = new TableParser.Logic.TableParser(await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Level5UserId!, "ywp_user_hist_puzzle_weekly"));
-            var weekly_bestScore = long.Parse(hist_weekly.Table[3][0]);
+            var hist_weekly = new TableParser.Logic.TableParser(await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Level5UserId!, "ywp_user_hist_puzzle_weekly") ?? "");
+            while (hist_weekly.Table.Count() < 4) hist_weekly.Table.Add(new string[]{"0"});
+            if (hist_weekly.Table[3].Length < 1) hist_weekly.Table[3] = new string[]{"0"};
+            var weekly_bestScore = long.TryParse(hist_weekly.Table[3][0], out var wb) ? wb : 0;
             if (deserialized.Score > weekly_bestScore)
             {
                 hist_weekly.Table[3][0] = deserialized.Score.ToString();

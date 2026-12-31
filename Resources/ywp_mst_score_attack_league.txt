@@ -1,1 +1,1 @@
-{"tableData": ""}
+{"data": [{"leagueId": 1, "leagueName": "ダイヤモンド", "rankMin": 1, "rankMax": 9999}, {"leagueId": 2, "leagueName": "プラチナ", "rankMin": 1, "rankMax": 9999}, {"leagueId": 3, "leagueName": "ゴールド", "rankMin": 1, "rankMax": 9999}, {"leagueId": 4, "leagueName": "シルバー", "rankMin": 1, "rankMax": 9999}, {"leagueId": 5, "leagueName": "ブロンズ", "rankMin": 1, "rankMax": 9999}], "version": 2}

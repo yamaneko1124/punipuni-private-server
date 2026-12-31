@@ -1,0 +1,1 @@
+{"data": [{"bigBossId": 0, "scoreAttackId": 1068, "youkaiId": 0, "hp": 0, "atkPower": 0}], "version": 127}
