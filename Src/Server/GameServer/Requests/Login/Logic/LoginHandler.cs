@@ -101,6 +101,11 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
             }
             //Set last login time to now
             acc.LastLoginTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            foreach (var kv in resdict)
+            {
+                var v = kv.Value?.ToString() ?? "null";
+                Console.WriteLine($"login表 {kv.Key} 長さ={v.Length} 先頭={v.Substring(0, Math.Min(60, v.Length))}");
+            }
             var encryptedRes = NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(resdict));
             ctx.Response.Headers.ContentType = "application/json";
             await ctx.Response.WriteAsync(encryptedRes);
