@@ -23,7 +23,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.UpdateTutorialFlag.Logic
             var tutorialList = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<TutorialList>(deserialized!.Level5UserId!, "ywp_user_tutorial_list");
             tutorialList.EditTutorialFlg(deserialized.TutorialType, deserialized.TutorialId, deserialized.TutorialStatus);
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized!.Level5UserId!,"ywp_user_tutorial_list",tutorialList);
-            if (deserialized.TutorialType == 1 && deserialized.TutorialId == 1000 && deserialized.TutorialStatus >= 1000)
+            if (deserialized.TutorialType == 1 && deserialized.TutorialId == 1000 && deserialized.TutorialStatus >= 8)
                 await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized!.Level5UserId!, "opening_tutorial_flg", 1);
             var userdata = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<YwpUserData>(deserialized!.Level5UserId!, "ywp_user_data");
             var res = new UpdateTutorialFlagResponse(tutorialList, userdata!);

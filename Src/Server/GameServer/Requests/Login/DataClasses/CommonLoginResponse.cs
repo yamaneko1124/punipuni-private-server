@@ -85,7 +85,7 @@ public class CommonLoginResponse : CommonResponse
                 {
                     var f = row.Split('|');
                     if (f.Length >= 3 && f[0] == "1" && f[1] == "1000"
-                        && int.TryParse(f[2], out var st) && st >= 1000)
+                        && int.TryParse(f[2], out var st) && st >= 8)
                         OpeningTutorialFlag = 1;
                 }
             } catch { }

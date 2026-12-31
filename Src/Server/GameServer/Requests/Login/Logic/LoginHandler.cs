@@ -149,6 +149,14 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                             string.Join("*", tutRows.Select(f => string.Join("|", f))));
                         Console.WriteLine("login: rescued tutorial flags from cleared stages");
                     }
+                    // Opening done once 1-5 is cleared (status 8) or any
+                    // later stage is cleared: persist openingTutorialFlg so
+                    // the client stops replaying the opening tutorial.
+                    var openingRow = tutRows.FirstOrDefault(f => f[0] == "1" && f[1] == "1000");
+                    int openingStatus = openingRow != null && int.TryParse(openingRow[2], out var os) ? os : 0;
+                    bool progressed = cleared.Any(s => long.TryParse(s, out var sid) && sid >= 1001005 && sid < 1002000);
+                    if (openingStatus >= 8 || progressed)
+                        await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "opening_tutorial_flg", 1);
                 }
             }
             // Merge official initial maps/stages (event maps etc.)

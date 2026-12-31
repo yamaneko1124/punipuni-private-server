@@ -481,6 +481,8 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEnd.Logic
                     Console.WriteLine($"gameEnd: drop skipped ({ex.GetType().Name}: {ex.Message})");
                 }
                 HandleTutorial(deserialized, res, tutorialList, LevelData, FirstClear);
+                if (tutorialList != null && tutorialList.GetStatus(1000, 1) >= 8)
+                    await UDM.SetYwpUserAsync(deserialized!.Gdkey!, "opening_tutorial_flg", 1);
                 HandleMenuFunc(deserialized, res, LevelData, menufuncListTable, FirstClear);
             }
 

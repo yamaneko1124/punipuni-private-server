@@ -71,7 +71,9 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
             }
             else
             {
-                this.Entries[index].TutorialStatus = TutorialValue;
+                // Never lower: replays/re-clears must not undo completion.
+                if (TutorialValue > this.Entries[index].TutorialStatus)
+                    this.Entries[index].TutorialStatus = TutorialValue;
                 this.Entries[index].TutorialType = TutorialType;
             }
         }
