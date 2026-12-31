@@ -32,7 +32,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Init.DataClasses
             TeamEventButtonHiddenFlg = 1;
             L5IDURL = "l5id";
             IsAppleTrial = false;
-            MasterServer = GameServerURL.TrimEnd('/') + "/";
+            MasterServer = "https://d2xkf18walmi3m.cloudfront.net/real/";
             WebImgServer = ImgServer;
             ProfileEditStartDt = 1739372400000;
             TitleResourceParam = "";
