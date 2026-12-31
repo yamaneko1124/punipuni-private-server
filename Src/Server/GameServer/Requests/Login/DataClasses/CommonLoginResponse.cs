@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Puniemu.Src.DataManager.Logic;
 using Puniemu.Src.Server.GameServer.DataClasses;
 using Puniemu.Src.UserDataManager.Logic;
@@ -28,8 +28,14 @@ public class CommonLoginResponse : CommonResponse
     public int ResponseCodeTeamEvent { get; set; }
 
     [JsonProperty("requireAgeConfirm")]
-    public int RequireAgeConfirm { get; set; } = 2;
+    public bool RequireAgeConfirm { get; set; } = true;
 
+    [JsonProperty("referralCnt")]
+    public int ReferralCnt { get; set; }
+    [JsonProperty("referralIndex")]
+    public int ReferralIndex { get; set; }
+    [JsonProperty("newReferralIndex")]
+    public int NewReferralIndex { get; set; }
     [JsonProperty("openingTutorialFlg")]
     public int OpeningTutorialFlag { get; set; }
 
@@ -59,7 +65,7 @@ public class CommonLoginResponse : CommonResponse
         ResponseCodeTeamEvent =
             int.Parse(gm.GamedataCache["responseCodeTeamEvent"]);
 
-        MonthlyPurchasableLeft = 0;
+        MonthlyPurchasableLeft = 2147483647;
 
         OpeningTutorialFlag =
             await UserDataManager

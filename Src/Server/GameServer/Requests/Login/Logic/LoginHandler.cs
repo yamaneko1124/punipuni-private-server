@@ -62,6 +62,30 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                 await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_data", loginUserData);
                 Console.WriteLine("login: repaired codenameId 0 -> 1");
             }
+
+            // Repair initial tables to official shape (watch/menufunc/etc.
+            // were empty; tutorial rows had 4 fields instead of 3).
+            foreach (var t in new[]{"ywp_user_watch","ywp_user_menufunc","ywp_user_ads_play","ywp_user_shop_item_remain_cnt","ywp_user_hist_puzzle_weekly","ywp_user_event_condition","ywp_user_score_attack_point_trade","ywp_user_event_addition"})
+            {
+                object? cur = null;
+                try { cur = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<object>(deserialized.Gdkey, t); } catch { }
+                var curStr = cur?.ToString() ?? "";
+                if (string.IsNullOrEmpty(curStr) || curStr == "[]" || curStr.Contains("System.Collections"))
+                    await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, t,
+                        Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.DefaultUserTable(t));
+            }
+            var tutStr = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_tutorial_list");
+            if (!string.IsNullOrEmpty(tutStr) && tutStr.Split('*')[0].Split('|').Length == 4)
+            {
+                var fixedTut = string.Join("*", tutStr.Split('*').Select(r => { var f=r.Split('|'); return f.Length>=3 ? $"{f[0]}|{f[1]}|{(f[0]=="1"&&f[1]=="1000"?"1":f[2])}" : r; }));
+                await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_tutorial_list", fixedTut);
+                Console.WriteLine("login: tutorial_list 4 fields -> 3 fields");
+            }
+            // Merge official initial maps/stages (event maps etc.)
+            foreach (var mid in Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.InitialMapIds())
+                if (userMap.Items.All(x => x.MapId != mid))
+                    userMap.Items.Add(new() { MapId = mid, IsUnlocked = 1, FriendCount = 0 });
+            await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_map", userMap.ToString());
             //Construct response
             CommonLoginResponse res = new CommonLoginResponse();
             if (DataManager.Logic.DataManager.IsWibWob)
@@ -92,9 +116,16 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
             // Repair accounts created before stage seeding existed:
             // empty ywp_user_stage crashes the client on map load.
             var userStage = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_stage");
-            if (string.IsNullOrEmpty(userStage))
+            if (string.IsNullOrEmpty(userStage) || !userStage.Contains("5001001"))
             {
-                var seeded = MasterStageData.InitialUserStageTable();
+                var seeded = Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.InitialStageTable();
+                if (!string.IsNullOrEmpty(userStage))
+                {
+                    var have = new HashSet<string>(userStage.Split('*').Select(r => r.Split('|')[0]));
+                    var rows = userStage.Split('*').ToList();
+                    rows.AddRange(seeded.Split('*').Where(r => !have.Contains(r.Split('|')[0])));
+                    seeded = string.Join("*", rows);
+                }
                 await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized!.Gdkey!, "ywp_user_stage", seeded);
                 resdict["ywp_user_stage"] = seeded;
                 Console.WriteLine("login: seeded first stage");

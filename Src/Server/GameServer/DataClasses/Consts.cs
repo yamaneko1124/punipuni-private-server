@@ -66,7 +66,9 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
             "ywp_user_player_effect",
             "ywp_user_player_codename",
             "ywp_user_player_plate",
-            "ywp_user_mission"
+            "ywp_user_mission",
+            "ywp_mst_youkai_pos_effect_exclude",
+            "ywp_user_event_addition"
         };
 
         public static readonly List<string> INIT_GACHA_TABLES = new List<string>

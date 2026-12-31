@@ -28,7 +28,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 long[] initial = { 2157000, 2213000, 2231000, 2235000, 2281000 };
                 foreach (var id in initial)
                     await YoukaiManager.AddYoukai(value, id, value2, userBonus, gdkey);
-                var dict0 = string.Join("*", initial.Select(id => $"{id}|1|1"));
+                var dict0 = string.Join("*", initial.Select(id => $"{id}|1|0"));
                 return new Tuple<string, string, string, string>(value.ToString(), value2.ToString(), userBonus.ToString(), dict0);
             }
             return BuildAllYoukaiSave(cfg);
@@ -269,39 +269,50 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             await UserDataManager.Logic.UserDataManager.SetEntireUserData(deserialized.Level5UserID, tables!);
         }
     
+
+        public static int[] InitialMapIds()
+        {
+            var ids = new List<int> { 1001, 1901 };
+            for (int i = 5001; i <= 5054; i++) ids.Add(i);
+            for (int i = 5101; i <= 5128; i++) ids.Add(i);
+            ids.Add(30301); ids.Add(80021);
+            return ids.ToArray();
+        }
+        public static string InitialMapTable() => string.Join("*", InitialMapIds().Select(id => $"{id}|1|0"));
+        public static string InitialStageTable() => string.Join("*", InitialMapIds().Select(id => $"{(long)id * 1000 + 1}|0|0|0|0|0|0|0"));
         // Synthesized initial values for user tables whose *_def resource is
         // not available. Table-string tables default to empty unless a
         // sensible seed is known; JSON-list tables default to [].
-        private static object? DefaultUserTable(string table)
+        public static object? DefaultUserTable(string table)
         {
             switch (table)
             {
                 case "ywp_user_tutorial_list":
                     try {
                         var tut = Newtonsoft.Json.Linq.JObject.Parse(DataManager.Logic.DataManager.GameDataManager!.GamedataCache["ywp_mst_tutorial"]);
-                        var rows = tut["data"]!.Select(t => $"{t["tutorialType"]}|{t["tutorialId"]}|0|0");
+                        var rows = tut["data"]!.Select(t => $"{t["tutorialType"]}|{t["tutorialId"]}|{((int)t["tutorialType"]==1 && (int)t["tutorialId"]==1000 ? 1 : 0)}");
                         return string.Join("*", rows);
                     } catch { return ""; }
                 case "ywp_user_dictionary": return "";
-                case "ywp_user_map": return "1001|1|0";
-                case "ywp_user_youkai_deck": return "1|2235000|2157000|2213000|2231000|2281000|1|10101";
-                case "ywp_user_player_icon": return "1";
-                case "ywp_user_player_title": return "1";
-                case "ywp_user_icon_budge": return "9000|5*5|1*2000|0*10|1*2007|1*2008|1*2009|1*2010|0*9004|21*9003|0*9007|0*9008|0*9009|0*10959|0*20959|0";
-                case "ywp_user_menufunc": return "";
+                case "ywp_user_map": return InitialMapTable();
+                case "ywp_user_youkai_deck": return "1|2235000|2231000|2157000|2213000|2281000|1|10101";
+                case "ywp_user_player_icon": return "1*2";
+                case "ywp_user_player_title": return "1*2";
+                case "ywp_user_icon_budge": return "9000|10*5|1*2000|0*10|1*9004|12*9011|0*9012|0*9013|0*9014|0*9015|0*9026|1*9027|1";
+                case "ywp_user_menufunc": return "1|0*15|0*2|0*3|0*4|0*2012|0*5|0*6|0*7|0*10|0*2014|0*2000|1*2010|0*2009|0*2008|0*2007|0*2002|1*2003|1*2001|1*8|0*2005|1*2004|1*9|0*11|0*12|0*14|0*16|0*17|0*18|0*2006|0";
                 case "ywp_user_mission": return "";
-                case "ywp_user_stage": return MasterStageData.InitialUserStageTable();
-                case "ywp_user_shop_item_remain_cnt": return "";
+                case "ywp_user_stage": return InitialStageTable();
+                case "ywp_user_shop_item_remain_cnt": return "20501|0*20502|0*20503|0*20506|0*10304|0*10104|0*10105|0";
                 case "ywp_user_hist_total": return "";
                 case "ywp_user_hist_youkai_daily": return "";
                 case "ywp_user_hist_youkai_total": return "";
                 case "ywp_user_hist_puzzle_daily": return "";
-                case "ywp_user_hist_puzzle_weekly": return "";
+                case "ywp_user_hist_puzzle_weekly": return "0|0*0|0*0|0*0|0";
                 case "ywp_user_event": return new List<object>();
-                case "ywp_user_event_condition": return new List<object>();
-                case "ywp_user_ads_play": return new List<object>();
-                case "ywp_user_watch": return new List<object>();
-                case "ywp_user_score_attack_point_trade": return new List<object>();
+                case "ywp_user_event_condition": return Newtonsoft.Json.Linq.JArray.Parse("[{\"eventId\":1386,\"progress\":\"1|0|0*2|0|0*3|0|0*4|0|0*5|0|0*6|0|0\",\"eventNo\":0}]");
+                case "ywp_user_ads_play": return Newtonsoft.Json.Linq.JArray.Parse("[{\"playCnt\":2,\"adsType\":1,\"remainSec\":0},{\"playCnt\":2,\"adsType\":2,\"remainSec\":0}]");
+                case "ywp_user_watch": return Newtonsoft.Json.Linq.JArray.Parse("[{\"watchStatus\":1,\"watchId\":10101,\"equipFlg\":1,\"readFlg\":1},{\"watchStatus\":10,\"watchId\":10201,\"equipFlg\":0,\"readFlg\":0}]");
+                case "ywp_user_score_attack_point_trade": return Newtonsoft.Json.Linq.JObject.Parse("{\"point\":0,\"tradeList\":[]}");
                 default: return "";
             }
         }
