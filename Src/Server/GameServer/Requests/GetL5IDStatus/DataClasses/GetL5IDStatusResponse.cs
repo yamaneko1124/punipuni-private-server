@@ -23,10 +23,10 @@ namespace Puniemu.Src.Server.GameServer.Requests.GetL5IDStatus.DataClasses
             this.NextScreenType = 0;
             this.L5IDStatus = new L5IDStatusEntry();
             this.ResultType = 0;
-            this.BeforeCode = 1;
-            this.AfterCode = 1;
+            this.BeforeCode = 0;
+            this.AfterCode = 0;
             this.IsChanged = false;
-            this.MaxCode = 1;
+            this.MaxCode = 0;
 
         }
     }

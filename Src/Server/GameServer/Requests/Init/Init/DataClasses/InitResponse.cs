@@ -16,22 +16,27 @@ namespace Puniemu.Src.Server.GameServer.Requests.Init.DataClasses
             YwpMstVersionMaster = DataManager.Logic.DataManager.GameDataManager.GetTableStringFromJson("ywp_mst_version_master");
             GameServerURL = DataManager.Logic.DataManager.GameServerURL;
             IsEnableSerialCode = 1;
-            APKey = "";
+            APKey = "a-" + Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N").Substring(0,30);
             // Resource download goes through this server's /eal proxy+cache
             // (imgServer = private base + /eal), never directly to the
             // official CDN, so overseas/datacenter IPs need no VPN.
-            ImgServer = DataManager.Logic.DataManager.DataDownloadURL!;
+            ImgServer = DataManager.Logic.DataManager.DataDownloadURL!.TrimEnd('/') + "/";
             ResultType = 0;
             DispNoticeFlag = 2;
             NoticePageList = GeneralUtils.DeserializeGameDataToTypeAndCheckValidity<List<Dictionary<string, int>>>("noticePageList");
             IsEnableFriendInvite = 1;
             MasterReacquisitionHour = 2;
             IsEnableYokaiMedal = 1;
-            IsEnableL5ID = 0;
+            IsEnableL5ID = 1;
             ThreeKingdomTeamEventButtonHiddenFlg = 1;
             TeamEventButtonHiddenFlg = 1;
             L5IDURL = "l5id";
             IsAppleTrial = false;
+            MasterServer = GameServerURL.TrimEnd('/') + "/";
+            WebImgServer = ImgServer;
+            ProfileEditStartDt = 1739372400000;
+            TitleResourceParam = "";
+            IsEnableStage14Notice = 0;
         }
 
         // Constant based on version
@@ -94,6 +99,16 @@ namespace Puniemu.Src.Server.GameServer.Requests.Init.DataClasses
         // 0 here
         [JsonProperty("teamEventButtonHiddenFlg")]
         public int TeamEventButtonHiddenFlg { get; set; }
+        [JsonProperty("masterServer")]
+        public string MasterServer { get; set; }
+        [JsonProperty("webImgServer")]
+        public string WebImgServer { get; set; }
+        [JsonProperty("profileEditStartDt")]
+        public long ProfileEditStartDt { get; set; }
+        [JsonProperty("titleResourceParam")]
+        public string TitleResourceParam { get; set; }
+        [JsonProperty("isEnableStage14Notice")]
+        public int IsEnableStage14Notice { get; set; }
 
     }
 }
