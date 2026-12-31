@@ -71,33 +71,31 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             }
             catch { }
 
-            int skillLevel = Math.Clamp(cfg.YoukaiSkillLevel, 1, 7);
-            int[] soulCosts = { 0, 1000, 2000, 4000, 6000, 9000, 12000 };
-            int skillPoints = 0;
-            for (int i = 1; i < skillLevel; i++) skillPoints += soulCosts[i];
-            if (skillLevel >= 7) skillPoints = 34000;
-            int skillDenom = skillLevel >= 7 ? soulCosts[6] : soulCosts[skillLevel];
-            int skillNumer = skillLevel >= 7 ? soulCosts[6] : 0;
-
+            // Grant rows in exactly the normal-grant form
+            // (YoukaiManager.AddYoukai): level 1, exp 0, base hp/atk,
+            // ExpDenominator = level-1 MaxExp, numerator/percentage 0,
+            // skill level 1 / points 0 / denominator 1000. Level-max /
+            // skill-7 grant rows (percentage 100, numerator=denominator)
+            // crashed the deck screen even at limit 10, while the
+            // initial-5 normal-grant account does not. Raising level /
+            // skill afterwards is done from the admin page.
             var youkai = new TableParser<YwpUserYoukai>("");
             var skill = new TableParser<YwpUserYoukaiSkill>("");
             var bonus = new TableParser<YwpUserYoukaiBonusEffect>("");
             var dictRows = new List<string>();
             long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            bool levelIsMax = string.Equals(cfg.YoukaiLevel, "max", StringComparison.OrdinalIgnoreCase);
-            int fixedLevel = 1;
-            if (!levelIsMax) int.TryParse(cfg.YoukaiLevel, out fixedLevel);
-
             var seenIds = new HashSet<long>();
             long grantIndex = 0;
             long skipped = 0;
             // The default deck references these 5; a capped/offset grant
-            // that omits them leaves the deck pointing at unowned youkai,
-            // which crashes the deck screen. Always grant them first
-            // (in addition to the limit/offset window).
+            // that omits them leaves the deck pointing at unowned youkai.
+            // Always grant them first, in the same order as the
+            // initial-only account (in addition to the limit window).
             long[] initialIds = { 2157000, 2213000, 2231000, 2235000, 2281000 };
             var ordered = mst.Items.OrderBy(x => x.DictionaryId).ToList();
-            var grantOrder = ordered.Where(x => initialIds.Contains(x.YoukaiId))
+            var byId = new Dictionary<long, YwpMstYoukai>();
+            foreach (var m0 in ordered) byId[m0.YoukaiId] = m0;
+            var grantOrder = initialIds.Where(id => byId.ContainsKey(id)).Select(id => byId[id])
                 .Concat(ordered.Where(x => !initialIds.Contains(x.YoukaiId)));
             foreach (var m in grantOrder)
             {
@@ -112,46 +110,23 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 if (!isInitial && skipped < cfg.UnlockAllOffset) { skipped++; continue; }
                 if (!isInitial && cfg.UnlockAllLimit > 0 && youkai.Items.Count - initialIds.Length >= cfg.UnlockAllLimit) break;
                 if (!seenIds.Add(m.YoukaiId)) continue;
-                int level = levelIsMax ? m.MaxLevel : Math.Clamp(fixedLevel, 1, m.MaxLevel);
-                long exp = 0; int denom = 1; int numer = 0; int pct = 0;
-                // ywp_mst_youkai_level rows stop one level below MaxLevel,
-                // so fall back to the highest available row for the type.
-                YwpMstYoukaiLevel? li = null;
-                for (int lv = level; lv >= 1 && li == null; lv--)
-                    levelByTypeLevel.TryGetValue((m.LevelType, lv), out li);
-                if (li != null)
-                {
-                    exp = level >= m.MaxLevel ? li.MaxExp : li.BaseExp;
-                    denom = Math.Max(1, (li.MaxExp + 1) - li.BaseExp);
-                    if (level >= m.MaxLevel) { numer = denom; pct = 100; }
-                }
-                int maxHp = m.MaxHp > 0 ? m.MaxHp : m.BaseHp;
-                int maxAtk = m.MaxAtk > 0 ? m.MaxAtk : m.BaseAtk;
-                int hp = level >= m.MaxLevel ? maxHp : m.BaseHp;
-                int atk = level >= m.MaxLevel ? maxAtk : m.BaseAtk;
-                if (level > 1 && level < m.MaxLevel && m.MaxLevel > 1)
-                {
-                    hp = m.BaseHp + (int)((long)(maxHp - m.BaseHp) * (level - 1) / (m.MaxLevel - 1));
-                    atk = m.BaseAtk + (int)((long)(maxAtk - m.BaseAtk) * (level - 1) / (m.MaxLevel - 1));
-                }
-                if (hp <= 0) hp = m.BaseHp;
-                if (atk <= 0) atk = m.BaseAtk;
+                int denom = levelByTypeLevel.TryGetValue((m.LevelType, 1), out var li1) ? (li1.MaxExp + 1) - li1.BaseExp : 1;
                 youkai.Items.Add(new YwpUserYoukai
                 {
-                    YoukaiId = m.YoukaiId, Level = level, Exp = exp, Hp = hp, Atk = atk,
-                    ExpDenominator = denom, ExpNumerator = numer, Percentage = pct,
-                    IsLockedLevel = 0, BefriendDate = now - (100000 - grantIndex++) * 1000, BreakLimitCount = 0
+                    YoukaiId = m.YoukaiId, Level = 1, Exp = 0, Hp = m.BaseHp, Atk = m.BaseAtk,
+                    ExpDenominator = denom, ExpNumerator = 0, Percentage = 0,
+                    IsLockedLevel = 0, BefriendDate = now - 100000 + grantIndex++, BreakLimitCount = 0
                 });
                 skill.Items.Add(new YwpUserYoukaiSkill
                 {
-                    YoukaiId = m.YoukaiId, Level = skillLevel, Points = skillPoints,
-                    PercentageDenominator = skillDenom, PercentageNumerator = skillNumer, Percentage = 0
+                    YoukaiId = m.YoukaiId, Level = 1, Points = 0,
+                    PercentageDenominator = 1000, PercentageNumerator = 0, Percentage = 0
                 });
                 if (bonusIds.Contains(m.YoukaiId))
                     bonus.Items.Add(new YwpUserYoukaiBonusEffect { YoukaiID = m.YoukaiId, BonusEffectLevel = 1, BonusEff2ActivatedFlg = 0, BonusEff3ActivatedFlg = 0 });
                 dictRows.Add($"{m.YoukaiId}|1|0");
             }
-            Console.WriteLine($"createUser: granted {youkai.Items.Count} youkai (unlockAll, level={cfg.YoukaiLevel}, skill={skillLevel})");
+            Console.WriteLine($"createUser: granted {youkai.Items.Count} youkai (unlockAll, normal-grant form level1/skill1)");
             return new Tuple<string, string, string, string>(
                 youkai.ToString(), skill.ToString(), bonus.ToString(), string.Join("*", dictRows));
         }
@@ -226,8 +201,10 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                     int denom = Math.Max(1, (li.MaxExp + 1) - li.BaseExp);
                     if (level >= m.MaxLevel)
                     {
+                        // Normal progression to max level leaves the exp
+                        // bar at 0/0/0 (MoneyExpManager), not 100%.
                         f[2] = li.MaxExp.ToString();
-                        f[5] = denom.ToString(); f[6] = denom.ToString(); f[7] = "100";
+                        f[5] = "0"; f[6] = "0"; f[7] = "0";
                     }
                     else
                     {
@@ -256,7 +233,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 ownedIds.Add(initId);
                 YwpMstYoukaiLevel? ili = null;
                 levelByTypeLevel.TryGetValue((im.LevelType, 1), out ili);
-                int idenom = ili != null ? Math.Max(1, (ili.MaxExp + 1) - ili.BaseExp) : 1;
+                int idenom = ili != null ? (ili.MaxExp + 1) - ili.BaseExp : 1;
                 long idate = repairNow;
                 while (!seenDates.Add(idate)) idate -= 1000;
                 owned.Add(new[] { initId.ToString(), "1", "0", im.BaseHp.ToString(), im.BaseAtk.ToString(),
@@ -276,12 +253,15 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 if (!int.TryParse(f[2], out var pts) || pts < 0) pts = 0;
                 if (slv >= 7)
                 {
-                    f[2] = "34000"; f[3] = "12000"; f[4] = "12000"; f[5] = "0";
+                    // Normal progression to skill 7 leaves the bar at
+                    // 0/0/0 (AddYoukaiSkill), not 12000/12000.
+                    f[2] = "34000"; f[3] = "0"; f[4] = "0"; f[5] = "0";
                 }
                 else
                 {
                     int denom = soulCosts[slv];
-                    int numer = Math.Clamp(pts, 0, denom);
+                    int cum = 0; for (int i = 1; i < slv; i++) cum += soulCosts[i];
+                    int numer = Math.Clamp(pts - cum, 0, denom);
                     f[2] = pts.ToString(); f[3] = denom.ToString();
                     f[4] = numer.ToString(); f[5] = ((int)((long)numer * 100 / denom)).ToString();
                 }

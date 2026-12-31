@@ -42,7 +42,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
 
         static async Task<bool> isFirstClear(long stageId, string gdkey)
         {
-            var UserStage = new TableParser<YwpUserStage>((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(gdkey, "ywp_user_stage"))!);
+            var UserStage = new TableParser<YwpUserStage>((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(gdkey, "ywp_user_stage")) ?? "");
             var stageIdx = UserStage.FindIndex([stageId.ToString()]);
             if (stageIdx == -1)
             {
@@ -72,10 +72,15 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
             ctx.Request.BodyReader.AdvanceTo(readResult.Buffer.End);
             var requestJsonString = NHNCrypt.Logic.NHNCrypt.DecryptRequest(encRequest);
             var deserialized = JsonConvert.DeserializeObject<GameStartRequest>(requestJsonString!);
+            if (deserialized == null)
+            {
+                await GeneralUtils.SendBadRequest(ctx);
+                return;
+            }
             Console.WriteLine(deserialized.StageId);
             // send bad requests if bad requests send
             var userData = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<YwpUserData>(deserialized!.Gdkey!, "ywp_user_data");
-            var UserStage = new TableParser.Logic.TableParser<YwpUserStage>((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_stage"))!);
+            var UserStage = new TableParser.Logic.TableParser<YwpUserStage>((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_stage")) ?? "");
             
             if (deserialized == null || userData == null)
             {
@@ -84,6 +89,13 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
             }
 
             var stageInfoIdx = MasterStageData.StageItems.FindIndex(x => x.StageId == deserialized.StageId);
+            if (stageInfoIdx == -1)
+            {
+                // Stage not in master (event/unknown): dialog, not a 500.
+                var err0 = new MsgBoxResponse("Puniemu dosent have\nconfig data for this stageId : " + deserialized.StageId.ToString(), "Missing stageId");
+                await ctx.Response.WriteAsync(NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(err0)));
+                return;
+            }
             //Use pass
             if (MasterStageData.StageItems[stageInfoIdx].UseActionType == 1)
             {
@@ -113,12 +125,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
             var enemyParams = new TableParser.Logic.TableParser(JsonConvert.DeserializeObject<Dictionary<string, string>>(DataManager.Logic.DataManager.GameDataManager.GamedataCache["ywp_mst_youkai_enemy_param"]!)!["tableData"]);
             
                 
-            var YwpUserYoukaiSkillTab = new TableParser.Logic.TableParser<YwpUserYoukaiSkill>((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_youkai_skill"))!);
-            var YwpUserYoukaiSSkillTab = new TableParser.Logic.TableParser((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_youkai_strong_skill"))!);
+            var YwpUserYoukaiSkillTab = new TableParser.Logic.TableParser<YwpUserYoukaiSkill>((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_youkai_skill")) ?? "");
+            var YwpUserYoukaiSSkillTab = new TableParser.Logic.TableParser((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_youkai_strong_skill")) ?? "");
 
             var mstYokai = new TableParser.Logic.TableParser<YwpMstYoukai>(DataManager.Logic.DataManager.GameDataManager.GamedataCache["ywp_mst_youkai"]);
-            var UserDeck = new TableParser.Logic.TableParser<YwpUserYoukaiDeck>(await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_youkai_deck"));
-            var tutorialList = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<TutorialList>(deserialized!.Gdkey!, "ywp_user_tutorial_list");
+            var UserDeck = new TableParser.Logic.TableParser<YwpUserYoukaiDeck>(await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_youkai_deck") ?? "");
+            var tutorialList = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<TutorialList>(deserialized!.Gdkey!, "ywp_user_tutorial_list") ?? new TutorialList();
 
             //get current stage info
             var jsonLevelData = JsonConvert.DeserializeObject<Dictionary<string, StageData>>(DataManager.Logic.DataManager.GameDataManager.GamedataCache["stage_data"]);
@@ -164,7 +176,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
             res.IsFirstClear = (await isFirstClear(deserialized.StageId, deserialized.Gdkey!)) ? 1 : 0;
 
             // Get deck and user_youkai to get : userYoukaiList info
-            var YwpUserYoukaiTab = new TableParser<YwpUserYoukai>((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_youkai"))!);
+            var YwpUserYoukaiTab = new TableParser<YwpUserYoukai>((await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_youkai")) ?? "");
 
             var isSuperShrine = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<bool>(deserialized.Gdkey, "ywp_user_addition");
             // Create EnemyInfoList (Use an new (but imcomplete right now) format)
@@ -174,6 +186,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
             {
 
                 var enemyParamsIdx = enemyParams.FindIndex([enemyId.ToString()]);
+                if (enemyParamsIdx == -1) return;
                 if (hp == -1) hp = int.Parse(enemyParams.Table[enemyParamsIdx][2]);
                 if (atk == -1) atk = int.Parse(enemyParams.Table[enemyParamsIdx][3]);
                 if (enemyParamsIdx != -1)
@@ -213,7 +226,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
                     var t = YwpUserYoukaiTab.Items.FindIndex(x => x.YoukaiId == yokaiId);
                     var notHaveYokai = t == -1;
 
-                    var autobefriend = isDefBefriend == 1 && notHaveYokai;
+                    var autobefriend = isDefBefriend == 1 && notHaveYokai && mstYokaiItem != null;
                     if (autobefriend)
                     {
                         var yokaiRank = mstYokaiItem.YoukaiRarity;
@@ -239,7 +252,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
 
             //Check rare encounters and add, if there are already 3 yokai replace the weakest one
             var rareEnemyId = RareEnemyManager.GetDrop(deserialized.StageId);
-            if(rareEnemyId != -1 && isAfterJibanyan)
+            if(rareEnemyId != -1 && isAfterJibanyan && res.EnemyYoukaiList.Count > 0)
             {
                 //Rare encounter hp and attack are the average of all other stages
                 int generalAttackAverage = (int)res.EnemyYoukaiList.Average(x => x.AttackPower);
@@ -267,6 +280,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
             {
                 //get index of yokai info in general ywpuseryokai table
                 var yokaiInfoIndex = YoukaiManager.GetYoukaiIndex(YwpUserYoukaiTab, youkaiId);
+                if (yokaiInfoIndex == -1) return; // deck references unowned youkai
                 var YwpUserYoukaiSkillIndex = YwpUserYoukaiSkillTab.FindIndex([youkaiId.ToString()]);
                 var YwpUserYoukaiSSkillIndex = YwpUserYoukaiSSkillTab.FindIndex([youkaiId.ToString()]);
                 var item = new UserYoukaiItem()
@@ -282,7 +296,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
                 res.UserYoukaiList.Add(item);
             }
 
-            var currentDeck = UserDeck.Items[0];
+            var currentDeck = UserDeck.Items.FirstOrDefault() ?? new YwpUserYoukaiDeck();
             AddToUserYoukaiList(currentDeck.MiddleYoukaiId);
             AddToUserYoukaiList(currentDeck.MiddleLeftYoukaiId);
             AddToUserYoukaiList(currentDeck.MiddleRightYoukaiId);
@@ -367,7 +381,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
             // save userdata and send response
             res.RequestID = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
             var dictionary = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized!.Gdkey!, "ywp_user_dictionary");
-            var dictionaryTable = new TableParser.Logic.TableParser(dictionary!);
+            var dictionaryTable = new TableParser.Logic.TableParser(dictionary ?? "");
             res.DictionaryDiff = dictionaryTable.ToString();
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized!.Gdkey!, "ywp_user_requestid", res.RequestID);
             res.UserData = userData;
