@@ -431,6 +431,9 @@ namespace Puniemu.Src.Server.ModMenu
                     await UDM.SetYwpUserAsync(gdkey, "ywp_user_youkai_skill", save.Item2);
                     await UDM.SetYwpUserAsync(gdkey, "ywp_user_youkai_bonus_effect", save.Item3);
                     await UDM.SetYwpUserAsync(gdkey, "ywp_user_dictionary", save.Item4);
+                    await UDM.SetYwpUserAsync(gdkey, "ywp_user_youkai_strong_skill",
+                        CreateUserHandler.RepairStrongSkillTable(save.Item1,
+                            await UDM.GetYwpUserAsync<string>(gdkey, "ywp_user_youkai_strong_skill")));
                 }
             }
             if (hasYPoint) { cfg.InitialYPoint = ypoint; applied.Add($"ypoint={ypoint}"); }

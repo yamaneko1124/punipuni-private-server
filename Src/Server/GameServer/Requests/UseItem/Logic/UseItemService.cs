@@ -36,7 +36,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.UseItem.Logic
         private void SpendItem()
         {
             var itemInfo = UserItem.Items.Where(x => x.ItemId == _itemId).FirstOrDefault();
-            if(itemInfo.Count == 0)
+            if(itemInfo == null || itemInfo.Count <= 0)
             {
                 throw new KeyNotFoundException("Not enough of item");
             }
@@ -85,6 +85,62 @@ namespace Puniemu.Src.Server.GameServer.Requests.UseItem.Logic
             res.YoukaiID = _youkaiId;
             return res;
         }
+
+        // Strong-skill (G技) rows use the same form as the skill table.
+        public string UseStrongSkillBooster(string? strongStr, int levelsToAdd)
+        {
+            var rows = string.IsNullOrEmpty(strongStr) ? new List<string[]>()
+                : strongStr.Split('*', StringSplitOptions.RemoveEmptyEntries).Select(r => r.Split('|')).ToList();
+            var row = rows.FirstOrDefault(f => f.Length >= 2 && long.TryParse(f[0], out var id) && id == _youkaiId);
+            if (row == null)
+                throw new InvalidOperationException("Yo-kai does not have a G技.");
+            int level = int.TryParse(row[1], out var lv) ? lv : 1;
+            if (level >= 7)
+                throw new InvalidOperationException("G技 is at max level.");
+            SpendItem();
+            int points = row.Length >= 3 && int.TryParse(row[2], out var pt) ? pt : 0;
+            if (levelsToAdd > 0)
+            {
+                // Book: raise level directly, points to that level's floor.
+                level = Math.Min(7, level + levelsToAdd);
+                points = new[] { 0, 0, 1000, 3000, 7000, 13000, 22000, 34000 }[level];
+            }
+            else
+            {
+                points += _itemInfo.ItemParam;
+                level = points >= 34000 ? 7 : points >= 22000 ? 6 : points >= 13000 ? 5
+                    : points >= 7000 ? 4 : points >= 3000 ? 3 : points >= 1000 ? 2 : 1;
+            }
+            int denom = level >= 7 ? 0 : new[] { 0, 1000, 2000, 4000, 6000, 9000, 12000 }[level];
+            int numer = level >= 7 ? 0 : points - new[] { 0, 0, 1000, 3000, 7000, 13000, 22000 }[level];
+            var newRow = new[] { _youkaiId.ToString(), level.ToString(), points.ToString(),
+                denom.ToString(), numer.ToString(), denom > 0 ? (numer * 100 / denom).ToString() : "0" };
+            rows[rows.IndexOf(row)] = newRow;
+            return string.Join("*", rows.Select(f => string.Join("|", f)));
+        }
+
+        public UseItemSkillResult UseSkillBook()
+        {
+            var skillItem = UserYoukaiSkill.Items.First(x => x.YoukaiId == _youkaiId);
+            if (skillItem.Level >= 7)
+                throw new InvalidOperationException("S-Move is at max level.");
+            SpendItem();
+            int target = Math.Min(7, skillItem.Level + Math.Max(1, _itemInfo.ItemParam));
+            int points = new[] { 0, 0, 1000, 3000, 7000, 13000, 22000, 34000 }[target];
+            var res = new UseItemSkillResult { YoukaiID = _youkaiId, IsMaxLevel = target >= 7 };
+            res.Before.Level = skillItem.Level; res.Before.Exp = skillItem.Points;
+            res.Before.ExpBar.Denominator = skillItem.PercentageDenominator;
+            res.Before.ExpBar.Numerator = skillItem.PercentageNumerator;
+            res.Before.ExpBar.Percentage = skillItem.Percentage;
+            int denom = target >= 7 ? 0 : new[] { 0, 1000, 2000, 4000, 6000, 9000, 12000 }[target];
+            skillItem.Level = target; skillItem.Points = points;
+            skillItem.PercentageDenominator = denom; skillItem.PercentageNumerator = 0; skillItem.Percentage = 0;
+            res.After.Level = target; res.After.Exp = points;
+            res.After.ExpBar.Denominator = denom; res.After.ExpBar.Numerator = 0; res.After.ExpBar.Percentage = 0;
+            return res;
+        }
+
+        public void SpendOnly() => SpendItem();
 
         public void UseBonusEffectBooster()
         {

@@ -216,6 +216,19 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                 }
             }
             catch (Exception ex) { Console.WriteLine($"login: youkai repair skipped: {ex.Message}"); }
+            // G技 ownership rows were never populated; backfill on login.
+            try
+            {
+                var ownedNow = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_youkai");
+                var strongNow = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_youkai_strong_skill");
+                var strongFixed = Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.RepairStrongSkillTable(ownedNow, strongNow);
+                if (strongFixed != (strongNow ?? ""))
+                {
+                    await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_youkai_strong_skill", strongFixed);
+                    Console.WriteLine("login: backfilled G技 (strong skill) rows");
+                }
+            }
+            catch (Exception ex) { Console.WriteLine($"login: strong skill repair skipped: {ex.Message}"); }
             await res.ConstructAsync(deserialized!.Gdkey!);
             //Get the user tables
             var resdict = (await res.ToDictionary())!;            

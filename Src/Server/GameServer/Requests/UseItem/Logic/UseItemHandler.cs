@@ -49,6 +49,8 @@ namespace Puniemu.Src.Server.GameServer.Requests.UseItem.Logic
             var userYoukai = new TableParser<YwpUserYoukai>(await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Level5UserID, "ywp_user_youkai"));
             var userItem = new TableParser<YwpUserItem>(await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Level5UserID, "ywp_user_item"));
 
+            var gdkey = deserialized.Level5UserID;
+            var strongStr = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(gdkey, "ywp_user_youkai_strong_skill");
             var itemService = new UseItemService(deserialized.ItemID, deserialized.YoukaiID, userItem, userYoukai, userYoukaiSkill, mstItem, userBonus);
             try
             {
@@ -71,6 +73,33 @@ namespace Puniemu.Src.Server.GameServer.Requests.UseItem.Logic
                         return;
                     }
                 }
+                else if (response.ItemType == ItemType.StrongSkillBooster || response.ItemType == ItemType.StrongSkillBook)
+                {
+                    try
+                    {
+                        strongStr = itemService.UseStrongSkillBooster(strongStr,
+                            response.ItemType == ItemType.StrongSkillBook ? Math.Max(1, itemInfo.ItemParam) : 0);
+                    }
+                    catch(InvalidOperationException ex)
+                    {
+                        var errMsg = new MsgBoxResponse(ex.Message, "Error");
+                        await ctx.Response.WriteAsync(NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(errMsg)));
+                        return;
+                    }
+                }
+                else if (response.ItemType == ItemType.SkillBook)
+                {
+                    try
+                    {
+                        response.YoukaiSkillExp = itemService.UseSkillBook();
+                    }
+                    catch(InvalidOperationException ex)
+                    {
+                        var errMsg = new MsgBoxResponse(ex.Message, "Error");
+                        await ctx.Response.WriteAsync(NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(errMsg)));
+                        return;
+                    }
+                }
                 else if (response.ItemType == ItemType.BonusEffectBooster)
                 {
                     try
@@ -83,6 +112,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.UseItem.Logic
                         await ctx.Response.WriteAsync(NHNCrypt.Logic.NHNCrypt.EncryptResponse(JsonConvert.SerializeObject(errMsg)));
                         return;
                     }
+                }
+                else
+                {
+                    // Any other usable item type: spend it and return the
+                    // updated tables instead of silently doing nothing.
+                    itemService.SpendOnly();
                 }
             }
             catch (KeyNotFoundException)
@@ -101,6 +136,8 @@ namespace Puniemu.Src.Server.GameServer.Requests.UseItem.Logic
             response.YwpUserYoukaiSkill = userYoukaiSkill.ToString();
             response.YwpUserItem = userItem.ToString();
             response.YwpUserBonusEff = userBonus.ToString();
+            response.YwpUserYoukaiStrongSkill = strongStr ?? "";
+            await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Level5UserID, "ywp_user_youkai_strong_skill", response.YwpUserYoukaiStrongSkill);
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Level5UserID, "ywp_user_item", response.YwpUserItem);
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Level5UserID, "ywp_user_youkai", response.YwpUserYoukai);
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Level5UserID, "ywp_user_youkai_skill", response.YwpUserYoukaiSkill);

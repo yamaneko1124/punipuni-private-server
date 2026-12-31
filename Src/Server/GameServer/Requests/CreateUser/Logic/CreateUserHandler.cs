@@ -309,6 +309,56 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 result.Item1, result.Item2, result.Item3, result.Item4, changed);
         }
 
+
+        // G技 (strong skill) ownership: ywp_user_youkai_strong_skill was
+        // always created empty and never populated, so sSkillLv was 0 in
+        // gameStart and G技 could not be used (and G技 holders' 必殺 did
+        // nothing). Row form mirrors the normal skill table:
+        // youkaiId|level|points|denominator|numerator|percentage.
+        public static HashSet<long> StrongSkillIds()
+        {
+            var set = new HashSet<long>();
+            try
+            {
+                var t = new TableParser.Logic.TableParser(
+                    DataManager.Logic.DataManager.GameDataManager.GetTableStringFromJson("ywp_mst_youkai_strong_skill"));
+                foreach (var row in t.Table)
+                    if (row.Length > 0 && long.TryParse(row[0], out var id)) set.Add(id);
+            }
+            catch { }
+            return set;
+        }
+
+        public static string BuildStrongSkillTable(IEnumerable<long> ownedIds)
+        {
+            var strong = StrongSkillIds();
+            return string.Join("*", ownedIds.Where(id => strong.Contains(id))
+                .Select(id => $"{id}|1|0|1000|0|0"));
+        }
+
+        // Merge missing G技 rows for owned youkai, keeping existing levels.
+        public static string RepairStrongSkillTable(string? ownedStr, string? existingStr)
+        {
+            var strong = StrongSkillIds();
+            var rows = new Dictionary<long, string>();
+            if (!string.IsNullOrEmpty(existingStr))
+                foreach (var r in existingStr.Split('*', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var f = r.Split('|');
+                    if (f.Length >= 2 && long.TryParse(f[0], out var id) && strong.Contains(id))
+                        rows[id] = f.Length >= 6 ? r : $"{id}|{f[1]}|0|1000|0|0";
+                }
+            var ordered = new List<string>();
+            if (!string.IsNullOrEmpty(ownedStr))
+                foreach (var r in ownedStr.Split('*', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var f = r.Split('|');
+                    if (f.Length == 0 || !long.TryParse(f[0], out var id) || !strong.Contains(id)) continue;
+                    ordered.Add(rows.TryGetValue(id, out var row) ? row : $"{id}|1|0|1000|0|0");
+                }
+            return string.Join("*", ordered);
+        }
+
         public static async Task CreateSave(Dictionary<string, object?> tables, YwpUserData generatedUserData, string gdkey)
         {
             tables.Add("ywp_user_data", generatedUserData);
@@ -345,7 +395,6 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
 
             // string
             tables.Add("ywp_user_gacha_stamp", "");
-            tables.Add("ywp_user_youkai_strong_skill", "");
             tables.Add("ywp_user_youkai_legend_release_history", "");
             tables.Add("ywp_user_treasure_series", "");
             tables.Add("ywp_user_treasure", "");
@@ -388,6 +437,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             tables.Add("ywp_user_youkai_skill", youkai.Item2);
             tables.Add("ywp_user_youkai_bonus_effect", youkai.Item3);
             tables.Add("ywp_user_dictionary", youkai.Item4);
+            tables.Add("ywp_user_youkai_strong_skill", RepairStrongSkillTable(youkai.Item1, ""));
 
         }
         public static async Task HandleAsync(HttpContext ctx)

@@ -26,6 +26,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.UseItem.DataClasses
         [JsonProperty("ywp_user_item")]
         public string YwpUserItem;
 
+        [JsonProperty("ywp_user_youkai_strong_skill")]
+        public string YwpUserYoukaiStrongSkill;
+
         [JsonProperty("youkaiExp")]
         public UserYoukaiResultListRes? YoukaiExp = null;
 

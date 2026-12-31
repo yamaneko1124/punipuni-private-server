@@ -24,5 +24,8 @@
         Watchpart = 7, //Param is 0 always
         Food = 2, //Param value is food type
         BonusEffectBooster = 10, //Param is always 1
+        StrongSkillBooster = 13, //ひっさつGの秘伝書, Param is strong-skill points
+        SkillBook = 21, //Sの書 etc, Param is skill levels to add
+        StrongSkillBook = 23, //Gの書 etc, Param is strong-skill levels to add
     }
 }
