@@ -479,9 +479,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEnd.Logic
                 {
                     await HandleDrop(deserialized, res, dictionaryYoukaiTable, dictionaryDiff, userYoukaiTable, youkaiDiff, userYoukaiSkillTable, youkaiSkillDiff, userItemTable, playerIconTable, userData, LevelData, FirstClear, userBonus);
                 }
-                catch (InvalidOperationException)
+                catch (Exception ex)
                 {
-                    Console.WriteLine("gameEnd: drop skipped (yokai not on stage)");
+                    Console.WriteLine($"gameEnd: drop skipped ({ex.GetType().Name}: {ex.Message})");
                 }
                 HandleTutorial(deserialized, res, tutorialList, LevelData, FirstClear);
                 HandleMenuFunc(deserialized, res, LevelData, menufuncListTable, FirstClear);
