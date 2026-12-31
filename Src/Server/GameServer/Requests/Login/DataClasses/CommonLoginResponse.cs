@@ -67,8 +67,28 @@ public class CommonLoginResponse : CommonResponse
 
         MonthlyPurchasableLeft = 2147483647;
 
-        OpeningTutorialFlag =
-            await UserDataManager
-                .GetYwpUserAsync<int>(gdkey, "opening_tutorial_flg");
+        OpeningTutorialFlag = 0;
+        try
+        {
+            var stored = await UserDataManager.GetYwpUserAsync<object>(gdkey, "opening_tutorial_flg");
+            if (stored != null && (stored.ToString() == "1" || stored.ToString() == "True"))
+                OpeningTutorialFlag = 1;
+        } catch { }
+        if (OpeningTutorialFlag == 0)
+        {
+            // Accounts that finished the opening before the flag was set:
+            // tutorial 1|1000 at completion status means done.
+            try
+            {
+                var tut = await UserDataManager.GetYwpUserAsync<string>(gdkey, "ywp_user_tutorial_list") ?? "";
+                foreach (var row in tut.Split('*'))
+                {
+                    var f = row.Split('|');
+                    if (f.Length >= 3 && f[0] == "1" && f[1] == "1000"
+                        && int.TryParse(f[2], out var st) && st >= 1000)
+                        OpeningTutorialFlag = 1;
+                }
+            } catch { }
+        }
     }
 }

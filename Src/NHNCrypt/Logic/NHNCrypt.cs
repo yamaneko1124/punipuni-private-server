@@ -11,7 +11,10 @@ namespace Puniemu.Src.NHNCrypt.Logic
         //Decrypts a request using NHN's cryption scheme.
         public static string? DecryptRequest(string content)
         {
-            var input = content.Replace('-', '+').Replace('_', '/');
+            var input = content.Trim().Replace('-', '+').Replace('_', '/');
+            // Clients send urlsafe base64 without '=' padding; re-pad or
+            // FromBase64String throws depending on request length.
+            input = input.PadRight(input.Length + (4 - input.Length % 4) % 4, '=');
             var inputBytes = Convert.FromBase64String(input);
             var aes = Aes.Create();
             aes.Key = NHN_KEY;

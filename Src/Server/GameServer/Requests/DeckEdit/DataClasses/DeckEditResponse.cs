@@ -12,23 +12,6 @@ namespace Puniemu.Src.Server.GameServer.Requests.DeckEdit.DataClasses
             ResultType = 0;
             NextScreenType = 0;
         }
-        public Task<Dictionary<string, object>> ToDictionary()
-        {
-            var dict = new Dictionary<string, object>
-            {
-                { "serverDt", ServerDate },
-                { "mstVersionMaster", MstVersionMaster },
-                { "resultCode", ResultCode },
-                { "resultType", ResultType },
-                { "nextScreenType", NextScreenType },
-                { "ymoneyShopSaleList", YMoneyShopSaleList },
-                { "ywpToken", YwpToken },
-                { "token", Token },
-                { "dialogMsg", DialogMsg }
-            };
-            return Task.FromResult(dict);
-        }
-
     }
 }
 
