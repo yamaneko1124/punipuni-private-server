@@ -65,6 +65,12 @@
       <button id="presetHitodama" class="sub2">ひとだま999</button>
     </div>
     <button id="unlockAll" class="sub2">全キャラ再付与</button>
+    <label>新規垢の全キャラ解放</label>
+    <select id="unlockAllYoukai">
+      <option value="true">ON：新規垢は全キャラ解放</option>
+      <option value="false">OFF：新規垢は初期5体</option>
+    </select>
+    <button id="applyUnlockAllYoukai" class="sub2">全キャラ解放設定を反映</button>
   </div>
 
 
@@ -185,6 +191,7 @@ function render(state) {
     $("hitodama").value = first.hitodama;
   }
   $("showAll").value = String(c.gacha.showAll);
+  if ($("unlockAllYoukai")) $("unlockAllYoukai").value = String(!!c.unlockAllYoukai);
   $("poolMode").value = c.gacha.poolMode;
   $("maxedMode").value = c.gacha.maxedMode;
   $("priceType").value = c.gacha.priceOverride ? c.gacha.priceOverride.type : "none";
@@ -219,6 +226,9 @@ $("presetYpoint").onclick = () => apply({
 $("presetHitodama").onclick = () => apply({
   userId: $("userId").value || null, hitodama: 999
 }, "ひとだま999");
+$("applyUnlockAllYoukai").onclick = () => {
+  apply({ unlockAllYoukai: $("unlockAllYoukai").value === "true" }, "全キャラ解放設定");
+};
 $("unlockAll").onclick = () => {
   if (confirm("全キャラを再付与します（所持・わざ・図鑑が初期付与状態に戻ります）。よろしいですか？"))
     apply({ userId: $("userId").value || null, unlockAll: true }, "全キャラ再付与");

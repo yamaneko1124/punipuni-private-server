@@ -416,6 +416,11 @@ namespace Puniemu.Src.Server.ModMenu
             if (hasYMoney) { cfg.InitialYMoney = ymoney; applied.Add($"ymoney={ymoney}"); }
             if (hasHitodama) { cfg.InitialHitodama = hitodama; applied.Add($"hitodama={hitodama}"); }
             if (unlockAll) applied.Add("unlockAll");
+            if (body["unlockAllYoukai"] is JToken uayTok && uayTok.Type == JTokenType.Boolean)
+            {
+                cfg.UnlockAllYoukai = uayTok.Value<bool>();
+                applied.Add($"unlockAllYoukai={cfg.UnlockAllYoukai}");
+            }
             if (hasItem) applied.Add($"item{itemId}={itemCount}");
             if (hasAllItems) applied.Add($"allItems={allItemsCount}");
             if (hasYoukaiLevel) applied.Add($"youkaiLevel={youkaiLevel}");
