@@ -51,9 +51,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.ExecuteGacha.Logic
             );
             var tutorialList = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<TutorialList>(deserialized.Level5UserId, "ywp_user_tutorial_list");
             bool tutorial_changed = false;
-            if (tutorialList.GetStatus(2, 2) < 2)
+            if (tutorialList.GetStatus(2, 2) != 1)
             {
-                tutorialList.EditTutorialFlg(2, 2, 2);
+                tutorialList.EditTutorialFlg(2, 2, 1);
                 tutorial_changed = true;
             }
             var itemsListMstTable = new TableParser.Logic.TableParser(JsonConvert.DeserializeObject<Dictionary<string, string>>(DataManager.Logic.DataManager.GameDataManager.GamedataCache["ywp_mst_item"]!)!["tableData"]);

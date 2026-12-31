@@ -136,8 +136,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                         if (row == null) { tutRows.Add(new[] { type, id, status.ToString() }); tutChanged = true; }
                         else if (int.TryParse(row[2], out var cur) && cur < status) { row[2] = status.ToString(); tutChanged = true; }
                     }
+                    // Repair type-2 rows saved as 2 (completion is 1;
+                    // 2 made deck/gacha explanations repeat every time).
+                    foreach (var row in tutRows)
+                        if (row[0] == "2" && int.TryParse(row[2], out var tv) && tv > 1) { row[2] = "1"; tutChanged = true; }
                     foreach (var (menuId, stageId) in menuStages)
-                        if (cleared.Contains(stageId)) RaiseTut("2", menuId.ToString(), 2);
+                        if (cleared.Contains(stageId)) RaiseTut("2", menuId.ToString(), 1);
                     // Opening 1|1000: 1-1..1-4 -> 3..6, 1-5 -> 8 (deckEdit 6->7
                     // happens in its handler; 1000 completion is client-sent).
                     var opening = new[] { ("1001001", 3), ("1001002", 4), ("1001003", 5), ("1001004", 6), ("1001005", 8) };
@@ -156,7 +160,15 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                     int openingStatus = openingRow != null && int.TryParse(openingRow[2], out var os) ? os : 0;
                     bool progressed = cleared.Any(s => long.TryParse(s, out var sid) && sid >= 1001005 && sid < 1002000);
                     if (openingStatus >= 8 || progressed)
+                    {
                         await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "opening_tutorial_flg", 1);
+                        // Opening done: deck/gacha explanations are done too.
+                        RaiseTut("2", "1", 1);
+                        RaiseTut("2", "2", 1);
+                        if (tutChanged)
+                            await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_tutorial_list",
+                                string.Join("*", tutRows.Select(f => string.Join("|", f))));
+                    }
                 }
             }
             // Merge official initial maps/stages (event maps etc.)

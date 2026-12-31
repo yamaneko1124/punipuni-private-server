@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Puniemu.Src.TableParser.Logic;
 
@@ -63,6 +63,10 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
 
         public void EditTutorialFlg(int TutorialType, long TutorialId, int TutorialValue)
         {
+            // Type-2 (menu explanation) completion is status 1, not 2:
+            // upstream handlers set 1 and tutorial_message only has
+            // status 1 for type 2. Status 2 made explanations repeat.
+            if (TutorialType == 2 && TutorialValue > 1) TutorialValue = 1;
             int index = GetTutorialFlgIndex(TutorialId, TutorialType);
             if (index == -1)
             {
@@ -72,7 +76,10 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
             else
             {
                 // Never lower: replays/re-clears must not undo completion.
-                if (TutorialValue > this.Entries[index].TutorialStatus)
+                // Exception: repair type-2 rows wrongly saved as 2.
+                if (TutorialType == 2 && this.Entries[index].TutorialStatus > 1)
+                    this.Entries[index].TutorialStatus = 1;
+                else if (TutorialValue > this.Entries[index].TutorialStatus)
                     this.Entries[index].TutorialStatus = TutorialValue;
                 this.Entries[index].TutorialType = TutorialType;
             }

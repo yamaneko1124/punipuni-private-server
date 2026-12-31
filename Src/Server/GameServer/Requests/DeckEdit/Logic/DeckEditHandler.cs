@@ -40,9 +40,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.DeckEdit.Logic
             {
                 tutorialList.EditTutorialFlg(1, 1000, 7);
             }
-            if (tutorialList.GetStatus(1, 2) < 2)
+            if (tutorialList.GetStatus(1, 2) != 1)
             {
-                tutorialList.EditTutorialFlg(2, 1, 2);
+                tutorialList.EditTutorialFlg(2, 1, 1);
             }
 
             // Get Watch Id
