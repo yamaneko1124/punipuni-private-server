@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Puniemu.Src.Server.GameServer.Requests.UserInfoRefresh.DataClasses;
 using Puniemu.Src.Server.GameServer.DataClasses;
 using System.Text;
@@ -30,14 +30,14 @@ namespace Puniemu.Src.Server.GameServer.Requests.UserInfoRefresh.Logic
                 userData = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<YwpUserData>(deserialized.Level5UserID, "ywp_user_data");
                 userInfoRefreshResponse = new UserInfoRefreshResponse(userData!);
                 // Convert struct into dict (because the response can have different number of ywp_user table)
-                var userInfoRefreshDict = userInfoRefreshResponse.ToDictionary();
+                var userInfoRefreshDict = await userInfoRefreshResponse.ToDictionary();
                 // add requested table in the response
-                foreach (var item in deserialized.RequestedTab)
+                foreach (var item in deserialized.RequestedTab ?? new List<string>())
                 {
                     try
                     {
                         var tempTable = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<object>(deserialized.Level5UserID, item);
-                        userInfoRefreshDict.Add(item, tempTable!);
+                        userInfoRefreshDict[item] = tempTable ?? "";
                     }
                     catch (Exception ex)
                     {

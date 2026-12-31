@@ -93,7 +93,13 @@ namespace Puniemu.Src.Server.GameServer.Requests.GetMaster.Logic
                     // always includes version from version_master.
                     if (selectedJsonUnmarshalled is Newtonsoft.Json.Linq.JObject jo)
                     {
-                        if (jo["tableData"]?.ToString() == "" && jo["version"] == null && tblName == "ywp_mst_key_value")
+                        // Empty stub tables (never fetched, no version) are
+                        // returned as null like official; versioned empty
+                        // tables are real official empties and stay as-is.
+                        bool emptyStub = jo["version"] == null &&
+                            (jo["tableData"]?.ToString() == "" ||
+                             (jo["data"] is Newtonsoft.Json.Linq.JArray ja && ja.Count == 0));
+                        if (emptyStub)
                         {
                             MasterDataJson[tblName] = null;
                             continue;

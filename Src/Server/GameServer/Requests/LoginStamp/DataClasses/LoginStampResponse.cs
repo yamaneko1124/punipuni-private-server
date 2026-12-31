@@ -21,9 +21,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.LoginStamp.DataClasses
         public int ResponseCode = 0;
         [JsonProperty("directDistFlg")]
         public int DirectDistFlg = 1;
-        [JsonProperty("youkai")]
+        [JsonProperty("youkai", NullValueHandling = NullValueHandling.Ignore)]
         public YokaiWonPopup? YoukaiPopupResult { get; set; }
-        [JsonProperty("item")]
+        [JsonProperty("item", NullValueHandling = NullValueHandling.Ignore)]
         public ItemWonPopup? ItemPopupResult { get; set; }
 
         public LoginStampResponse() 
