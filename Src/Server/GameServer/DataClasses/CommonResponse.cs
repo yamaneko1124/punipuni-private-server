@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Puniemu.Src.Utils.GeneralUtils;
 using System.Reflection;
 
@@ -40,13 +40,13 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
         public string YwpToken = "";
 
         [JsonProperty("token")]
-        public string Token = "";
+        public string Token = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
 
         [JsonProperty("dialogMsg")]
         public string DialogMsg = "";
 
         [JsonProperty("webServerIp")]
-        public string WebServerIp = Puniemu.Src.DataManager.Logic.DataManager.GameServerURL;
+        public string WebServerIp = "";
 
         [JsonProperty("dialogTitle")]
         public string DialogTitle = "";

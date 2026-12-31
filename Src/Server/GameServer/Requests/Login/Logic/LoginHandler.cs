@@ -65,7 +65,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
 
             // Repair initial tables to official shape (watch/menufunc/etc.
             // were empty; tutorial rows had 4 fields instead of 3).
-            foreach (var t in new[]{"ywp_user_watch","ywp_user_menufunc","ywp_user_ads_play","ywp_user_shop_item_remain_cnt","ywp_user_hist_puzzle_weekly","ywp_user_event_condition","ywp_user_score_attack_point_trade","ywp_user_event_addition"})
+            foreach (var t in new[]{"ywp_user_watch","ywp_user_menufunc","ywp_user_ads_play","ywp_user_shop_item_remain_cnt","ywp_user_hist_puzzle_weekly","ywp_user_event_condition","ywp_user_score_attack_point_trade","ywp_user_event_addition","ywp_user_event","ywp_user_hist_total","ywp_user_hist_youkai_daily","ywp_user_hist_youkai_total","ywp_user_hist_puzzle_daily"})
             {
                 object? cur = null;
                 try { cur = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<object>(deserialized.Gdkey, t); } catch { }

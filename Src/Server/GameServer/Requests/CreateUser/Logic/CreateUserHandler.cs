@@ -283,6 +283,14 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
         // Synthesized initial values for user tables whose *_def resource is
         // not available. Table-string tables default to empty unless a
         // sensible seed is known; JSON-list tables default to [].
+        static string HistDaily(int cols) => string.Join("*", Enumerable.Range(0,7).Select(d => DateTime.Now.Date.AddDays(d-6).ToString("yyyy-MM-dd 00:00:00") + string.Concat(Enumerable.Repeat("|0", cols))));
+        static string HistTotal() => DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + string.Concat(Enumerable.Repeat("|0|2000-01-01 00:00:00", 5)) + "|0|0|2000-01-01 00:00:00|0|0";
+        static string UserEvent()
+        {
+            var rows = new System.Collections.Generic.List<string> { @"52\|0\|1\|0\|0\|0\|0\|2037-01-01 00:00:00\|\|401|80101|0|0" };
+            for (int i = 402; i <= 460; i++) rows.Add($"{i}|80101|0|0");
+            return string.Join("*", rows);
+        }
         public static object? DefaultUserTable(string table)
         {
             switch (table)
@@ -303,12 +311,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 case "ywp_user_mission": return "";
                 case "ywp_user_stage": return InitialStageTable();
                 case "ywp_user_shop_item_remain_cnt": return "20501|0*20502|0*20503|0*20506|0*10304|0*10104|0*10105|0";
-                case "ywp_user_hist_total": return "";
-                case "ywp_user_hist_youkai_daily": return "";
-                case "ywp_user_hist_youkai_total": return "";
-                case "ywp_user_hist_puzzle_daily": return "";
+                case "ywp_user_hist_total": return HistTotal();
+                case "ywp_user_hist_youkai_daily": return HistDaily(12);
+                case "ywp_user_hist_youkai_total": return string.Join("*", Enumerable.Range(1,8).Select(i => $"{i}|0|2000-01-01 00:00:00|0|0"));
+                case "ywp_user_hist_puzzle_daily": return HistDaily(13);
                 case "ywp_user_hist_puzzle_weekly": return "0|0*0|0*0|0*0|0";
-                case "ywp_user_event": return new List<object>();
+                case "ywp_user_event": return UserEvent();
                 case "ywp_user_event_condition": return Newtonsoft.Json.Linq.JArray.Parse("[{\"eventId\":1386,\"progress\":\"1|0|0*2|0|0*3|0|0*4|0|0*5|0|0*6|0|0\",\"eventNo\":0}]");
                 case "ywp_user_ads_play": return Newtonsoft.Json.Linq.JArray.Parse("[{\"playCnt\":2,\"adsType\":1,\"remainSec\":0},{\"playCnt\":2,\"adsType\":2,\"remainSec\":0}]");
                 case "ywp_user_watch": return Newtonsoft.Json.Linq.JArray.Parse("[{\"watchStatus\":1,\"watchId\":10101,\"equipFlg\":1,\"readFlg\":1},{\"watchStatus\":10,\"watchId\":10201,\"equipFlg\":0,\"readFlg\":0}]");
