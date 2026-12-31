@@ -15,6 +15,9 @@ namespace Puniemu.Src.DataManager.Logic
         public bool UnlockAllYoukai { get; set; } = true;
         // Cap for all-unlock grants (dictionary order). 0 = grant all.
         public int UnlockAllLimit { get; set; } = 0;
+        // Skip this many youkai (dictionary order) before granting; for
+        // bisecting deck-crash suspects. Initial deck 5 are always granted.
+        public int UnlockAllOffset { get; set; } = 0;
         // "max" or a number (clamped to each youkai's max level)
         public string YoukaiLevel { get; set; } = "max";
         public int YoukaiSkillLevel { get; set; } = 7;
@@ -72,6 +75,7 @@ namespace Puniemu.Src.DataManager.Logic
             root["initialHitodama"] = InitialHitodama;
             root["unlockAllYoukai"] = UnlockAllYoukai;
             root["unlockAllLimit"] = UnlockAllLimit;
+            root["unlockAllOffset"] = UnlockAllOffset;
             root["youkaiLevel"] = YoukaiLevel;
             root["youkaiSkillLevel"] = YoukaiSkillLevel;
             root["youkaiTypes"] = JArray.FromObject(YoukaiTypes);

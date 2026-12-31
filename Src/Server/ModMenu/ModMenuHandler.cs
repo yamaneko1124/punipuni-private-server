@@ -298,6 +298,7 @@ namespace Puniemu.Src.Server.ModMenu
                     initialHitodama = cfg.InitialHitodama,
                     unlockAllYoukai = cfg.UnlockAllYoukai,
                     unlockAllLimit = cfg.UnlockAllLimit,
+                    unlockAllOffset = cfg.UnlockAllOffset,
                     gacha = new
                     {
                         showAll = cfg.Gacha.ShowAll,
@@ -364,6 +365,11 @@ namespace Puniemu.Src.Server.ModMenu
             {
                 cfg.UnlockAllLimit = unlockAllLimit;
                 applied.Add($"unlockAllLimit={cfg.UnlockAllLimit}");
+            }
+            if (TryGetInt(body, "unlockAllOffset", out var unlockAllOffset))
+            {
+                cfg.UnlockAllOffset = unlockAllOffset;
+                applied.Add($"unlockAllOffset={cfg.UnlockAllOffset}");
             }
 
             foreach (var acc in targets)

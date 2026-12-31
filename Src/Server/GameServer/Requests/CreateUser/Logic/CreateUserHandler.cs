@@ -90,7 +90,16 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
 
             var seenIds = new HashSet<long>();
             long grantIndex = 0;
-            foreach (var m in mst.Items.OrderBy(x => x.DictionaryId))
+            long skipped = 0;
+            // The default deck references these 5; a capped/offset grant
+            // that omits them leaves the deck pointing at unowned youkai,
+            // which crashes the deck screen. Always grant them first
+            // (in addition to the limit/offset window).
+            long[] initialIds = { 2157000, 2213000, 2231000, 2235000, 2281000 };
+            var ordered = mst.Items.OrderBy(x => x.DictionaryId).ToList();
+            var grantOrder = ordered.Where(x => initialIds.Contains(x.YoukaiId))
+                .Concat(ordered.Where(x => !initialIds.Contains(x.YoukaiId)));
+            foreach (var m in grantOrder)
             {
                 if (!cfg.YoukaiTypes.Contains(m.YoukaiType)) continue;
                 if ((int)m.YoukaiRarity < cfg.MinRarity) continue;
@@ -99,7 +108,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 if (skillIds.Count > 0 && !skillIds.Contains(m.YoukaiId)) continue;
                 if (m.BaseHp <= 0 || m.BaseAtk <= 0) continue;
                 if (!IsDeckSafe(m)) continue;
-                if (cfg.UnlockAllLimit > 0 && youkai.Items.Count >= cfg.UnlockAllLimit) break;
+                bool isInitial = initialIds.Contains(m.YoukaiId);
+                if (!isInitial && skipped < cfg.UnlockAllOffset) { skipped++; continue; }
+                if (!isInitial && cfg.UnlockAllLimit > 0 && youkai.Items.Count - initialIds.Length >= cfg.UnlockAllLimit) break;
                 if (!seenIds.Add(m.YoukaiId)) continue;
                 int level = levelIsMax ? m.MaxLevel : Math.Clamp(fixedLevel, 1, m.MaxLevel);
                 long exp = 0; int denom = 1; int numer = 0; int pct = 0;
@@ -138,7 +149,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 });
                 if (bonusIds.Contains(m.YoukaiId))
                     bonus.Items.Add(new YwpUserYoukaiBonusEffect { YoukaiID = m.YoukaiId, BonusEffectLevel = 1, BonusEff2ActivatedFlg = 0, BonusEff3ActivatedFlg = 0 });
-                dictRows.Add($"{m.YoukaiId}|1|1");
+                dictRows.Add($"{m.YoukaiId}|1|0");
             }
             Console.WriteLine($"createUser: granted {youkai.Items.Count} youkai (unlockAll, level={cfg.YoukaiLevel}, skill={skillLevel})");
             return new Tuple<string, string, string, string>(
@@ -237,6 +248,21 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 owned.Add(f.Take(11).ToArray());
             }
 
+            // Deck references the initial 5; capped grants used to omit
+            // some of them. Add any missing ones in normal-grant form.
+            foreach (var initId in new long[] { 2157000, 2213000, 2231000, 2235000, 2281000 })
+            {
+                if (ownedIds.Contains(initId) || !byId.TryGetValue(initId, out var im)) continue;
+                ownedIds.Add(initId);
+                YwpMstYoukaiLevel? ili = null;
+                levelByTypeLevel.TryGetValue((im.LevelType, 1), out ili);
+                int idenom = ili != null ? Math.Max(1, (ili.MaxExp + 1) - ili.BaseExp) : 1;
+                long idate = repairNow;
+                while (!seenDates.Add(idate)) idate -= 1000;
+                owned.Add(new[] { initId.ToString(), "1", "0", im.BaseHp.ToString(), im.BaseAtk.ToString(),
+                    idenom.ToString(), "0", "0", "0", idate.ToString(), "0" });
+            }
+
             var skillRows = new List<string[]>();
             var skillSeen = new HashSet<long>();
             foreach (var r in Rows(skillStr))
@@ -289,10 +315,10 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 var f = r.Split('|');
                 if (f.Length < 3 || !long.TryParse(f[0], out var id)) continue;
                 if (!Ownable(id) || !dictSeen.Add(id)) continue;
-                dictRows.Add(ownedIds.Contains(id) ? $"{id}|1|1" : $"{id}|{f[1]}|{f[2]}");
+                dictRows.Add(ownedIds.Contains(id) ? $"{id}|1|0" : $"{id}|{f[1]}|{f[2]}");
             }
             foreach (var id in ownedIds)
-                if (dictSeen.Add(id)) dictRows.Add($"{id}|1|1");
+                if (dictSeen.Add(id)) dictRows.Add($"{id}|1|0");
 
             string Join(List<string[]> rows) => string.Join("*", rows.Select(f => string.Join("|", f)));
             var result = new Tuple<string, string, string, string, bool>(
