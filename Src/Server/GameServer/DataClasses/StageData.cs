@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
+using Puniemu.Src.TableParser.Logic;
 
 namespace Puniemu.Src.Server.GameServer.DataClasses
 {
@@ -12,6 +13,7 @@ namespace Puniemu.Src.Server.GameServer.DataClasses
         public long TutorialId { get; set; }
         [JsonProperty("tutorialStatus")]
         public int TutorialStatus { get; set; }
+        [TableIgnore]
         [JsonProperty("firstClear")]
         public int FirstClear { get; set; }
     }

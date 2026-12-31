@@ -3,6 +3,11 @@ using System.Text;
 
 namespace Puniemu.Src.TableParser.Logic
 {
+    // Properties marked with this are not table columns (e.g. stage_data-only
+    // fields on TutorialEntry); excluding them keeps rows at official width.
+    [AttributeUsage(AttributeTargets.Property)]
+    public class TableIgnoreAttribute : Attribute { }
+
     //Used to manipulate NHN's table format.
     public class TableParser
     {
@@ -190,7 +195,7 @@ namespace Puniemu.Src.TableParser.Logic
         private void ConvertToObjects()
         {
             var properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(p => p.CanWrite)
+                .Where(p => p.CanWrite && p.GetCustomAttribute<TableIgnoreAttribute>() == null)
                 .ToArray();
 
             foreach (var row in _rawTable)
@@ -231,7 +236,8 @@ namespace Puniemu.Src.TableParser.Logic
 
         private string[] ConvertObjectToRow(T item)
         {
-            var properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
+            var properties = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.GetCustomAttribute<TableIgnoreAttribute>() == null);
 
             return properties.Select(p =>
             {

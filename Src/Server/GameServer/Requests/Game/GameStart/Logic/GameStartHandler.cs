@@ -169,7 +169,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.Game.GameStart.Logic
             var isSuperShrine = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<bool>(deserialized.Gdkey, "ywp_user_addition");
             // Create EnemyInfoList (Use an new (but imcomplete right now) format)
 
-            bool isAfterJibanyan = tutorialList.GetStatus(1, 2) == 1;
+            bool isAfterJibanyan = tutorialList.GetStatus(1, 2) >= 1;
             void AddEnemy(long enemyId, int isDefBefriend, int hp = -1, int atk = -1)
             {
 

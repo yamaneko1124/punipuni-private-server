@@ -89,11 +89,67 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                 Console.WriteLine("login: reset interim all-unlock tutorial/menufunc");
             }
             var tutStr = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_tutorial_list");
-            if (!string.IsNullOrEmpty(tutStr) && tutStr.Split('*')[0].Split('|').Length == 4)
+            if (!string.IsNullOrEmpty(tutStr) && tutStr.Split('*').Any(r => r.Split('|').Length >= 4))
             {
-                var fixedTut = string.Join("*", tutStr.Split('*').Select(r => { var f=r.Split('|'); return f.Length>=3 ? $"{f[0]}|{f[1]}|{(f[0]=="1"&&f[1]=="1000"?"1":f[2])}" : r; }));
+                // Rows were saved 4-wide (firstClear leaked in as a column).
+                // Trim to official 3 fields, preserving status: forcing
+                // 1|1000 back to 1 here undid opening progress every login.
+                var fixedTut = string.Join("*", tutStr.Split('*').Select(r => { var f=r.Split('|'); return f.Length>=3 ? $"{f[0]}|{f[1]}|{f[2]}" : r; }));
                 await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_tutorial_list", fixedTut);
+                tutStr = fixedTut;
                 Console.WriteLine("login: tutorial_list 4 fields -> 3 fields");
+            }
+            // Rescue: recompute menu/tutorial unlocks from cleared stages.
+            // Menus open on the befriend gameEnd of 1-4/1-6/1-8/1-12; accounts
+            // that cleared those while unlock data was missing stay locked
+            // forever otherwise. Only ever raise flags.
+            {
+                var stageStr = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_stage") ?? "";
+                var cleared = new HashSet<string>(stageStr.Split('*')
+                    .Select(r => r.Split('|'))
+                    .Where(f => f.Length >= 2 && f[1] == "1")
+                    .Select(f => f[0]));
+                var menuStages = new[] { (1, "1001004"), (2, "1001006"), (4, "1001008"), (3, "1001012") };
+                var mfNow = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_menufunc") ?? "";
+                var mfRows = mfNow.Split('*').Select(r => r.Split('|')).Where(f => f.Length >= 2).ToList();
+                bool mfChanged = false;
+                foreach (var (menuId, stageId) in menuStages)
+                {
+                    if (!cleared.Contains(stageId)) continue;
+                    var row = mfRows.FirstOrDefault(f => f[0] == menuId.ToString());
+                    if (row == null) { mfRows.Add(new[] { menuId.ToString(), "1" }); mfChanged = true; }
+                    else if (row[1] != "1") { row[1] = "1"; mfChanged = true; }
+                }
+                if (mfChanged)
+                {
+                    await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_menufunc",
+                        string.Join("*", mfRows.Select(f => string.Join("|", f))));
+                    Console.WriteLine("login: rescued menufunc unlocks from cleared stages");
+                }
+                if (!string.IsNullOrEmpty(tutStr))
+                {
+                    var tutRows = tutStr.Split('*').Select(r => r.Split('|')).Where(f => f.Length >= 3).ToList();
+                    bool tutChanged = false;
+                    void RaiseTut(string type, string id, int status)
+                    {
+                        var row = tutRows.FirstOrDefault(f => f[0] == type && f[1] == id);
+                        if (row == null) { tutRows.Add(new[] { type, id, status.ToString() }); tutChanged = true; }
+                        else if (int.TryParse(row[2], out var cur) && cur < status) { row[2] = status.ToString(); tutChanged = true; }
+                    }
+                    foreach (var (menuId, stageId) in menuStages)
+                        if (cleared.Contains(stageId)) RaiseTut("2", menuId.ToString(), 2);
+                    // Opening 1|1000: 1-1..1-4 -> 3..6, 1-5 -> 8 (deckEdit 6->7
+                    // happens in its handler; 1000 completion is client-sent).
+                    var opening = new[] { ("1001001", 3), ("1001002", 4), ("1001003", 5), ("1001004", 6), ("1001005", 8) };
+                    foreach (var (stageId, status) in opening)
+                        if (cleared.Contains(stageId)) RaiseTut("1", "1000", status);
+                    if (tutChanged)
+                    {
+                        await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_tutorial_list",
+                            string.Join("*", tutRows.Select(f => string.Join("|", f))));
+                        Console.WriteLine("login: rescued tutorial flags from cleared stages");
+                    }
+                }
             }
             // Merge official initial maps/stages (event maps etc.)
             foreach (var mid in Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.InitialMapIds())

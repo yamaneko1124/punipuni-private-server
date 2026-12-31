@@ -263,7 +263,10 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEnd.Logic
             {
                 foreach (TutorialEntry item in LevelData.TutorialEdit.TutorialResp)
                 {
-                    if (tutorialList != null && (item.FirstClear == 0 || (item.FirstClear == 1 && FirstClear == 1)))
+                    // Apply on re-clears too (official re-opens menus on a
+                    // befriend re-clear), but never lower a status: re-clearing
+                    // 1-4 must not drop opening 1000 back to 6.
+                    if (tutorialList != null && item.TutorialStatus > tutorialList.GetStatus(item.TutorialId, item.TutorialType))
                     {
                         tutorialList.EditTutorialFlg(item.TutorialType, (int)item.TutorialId, item.TutorialStatus);
                     }

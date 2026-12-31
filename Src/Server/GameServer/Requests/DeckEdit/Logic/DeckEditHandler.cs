@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Puniemu.Src.Server.GameServer.DataClasses;
 using Puniemu.Src.Server.GameServer.Logic;
@@ -73,7 +73,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.DeckEdit.Logic
 
             resdict["ywp_user_youkai_deck"] = UserDeck.ToString();
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized!.Gdkey!, "ywp_user_tutorial_list", tutorialList);
-            resdict["ywp_user_tutorial_list"] = JsonConvert.SerializeObject(tutorialList);
+            resdict["ywp_user_tutorial_list"] = JsonConvert.DeserializeObject<string>(JsonConvert.SerializeObject(tutorialList));
             userData!.YoukaiId = UserDeck.Items[0].MiddleYoukaiId;
             await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized!.Gdkey!, "ywp_user_data", userData);
             resdict["ywp_user_data"] = userData;
