@@ -33,5 +33,6 @@
     "maxedMode": "convert",
     "customYoukaiIds": [],
     "showAll": true
-  }
+  },
+  "unlockAllLimit": 0
 }

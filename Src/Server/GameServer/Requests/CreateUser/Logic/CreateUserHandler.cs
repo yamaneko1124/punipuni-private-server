@@ -34,6 +34,13 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             return BuildAllYoukaiSave(cfg);
         }
 
+        // Master rows whose deck-screen rendering values are outside the
+        // normal distribution: width/height 0 (おぼろ入道・暗闇の雲) and
+        // big-size 999 collab forms. Granting them is a deck-crash suspect,
+        // so all-unlock grants and login repair exclude them.
+        public static bool IsDeckSafe(YwpMstYoukai m) =>
+            m.Width > 0 && m.Height > 0 && m.YoukaiSize != 999;
+
         // Bulk-grant every playable youkai from ywp_mst_youkai without the
         // per-youkai mission updates in YoukaiManager.AddYoukai (too slow for
         // ~2700 youkai and missions are not initialized yet at createUser).
@@ -91,6 +98,8 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 if (m.DictionaryId <= 0) continue;
                 if (skillIds.Count > 0 && !skillIds.Contains(m.YoukaiId)) continue;
                 if (m.BaseHp <= 0 || m.BaseAtk <= 0) continue;
+                if (!IsDeckSafe(m)) continue;
+                if (cfg.UnlockAllLimit > 0 && youkai.Items.Count >= cfg.UnlockAllLimit) break;
                 if (!seenIds.Add(m.YoukaiId)) continue;
                 int level = levelIsMax ? m.MaxLevel : Math.Clamp(fixedLevel, 1, m.MaxLevel);
                 long exp = 0; int denom = 1; int numer = 0; int pct = 0;
@@ -163,7 +172,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             var skillIds = MasterIds("ywp_mst_youkai_skill");
             var bonusIds = MasterIds("ywp_mst_youkai_bonus_effect");
             bool Ownable(long id) => byId.TryGetValue(id, out var m)
-                && m.DictionaryId > 0 && m.MaxLevel > 0
+                && m.DictionaryId > 0 && m.MaxLevel > 0 && IsDeckSafe(m)
                 && (skillIds.Count == 0 || skillIds.Contains(id));
 
             string[] Rows(string? str) => string.IsNullOrEmpty(str)
@@ -268,6 +277,10 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 if (f[3] != "0" && f[3] != "1") f[3] = "0";
                 bonusRows.Add(f.Take(4).ToArray());
             }
+
+            foreach (var id in ownedIds)
+                if (bonusIds.Contains(id) && bonusSeen.Add(id))
+                    bonusRows.Add(new[] { id.ToString(), "1", "0", "0" });
 
             var dictRows = new List<string>();
             var dictSeen = new HashSet<long>();

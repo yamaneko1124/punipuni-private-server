@@ -70,6 +70,8 @@
       <option value="true">ON：新規垢は全キャラ解放</option>
       <option value="false">OFF：新規垢は初期5体</option>
     </select>
+    <label>全解放の付与数上限（0=全部。図鑑順に先頭N体だけ付与）</label>
+    <input id="unlockAllLimit" type="number" inputmode="numeric" min="0" value="0">
     <button id="applyUnlockAllYoukai" class="sub2">全キャラ解放設定を反映</button>
   </div>
 
@@ -192,6 +194,7 @@ function render(state) {
   }
   $("showAll").value = String(c.gacha.showAll);
   if ($("unlockAllYoukai")) $("unlockAllYoukai").value = String(!!c.unlockAllYoukai);
+  if ($("unlockAllLimit")) $("unlockAllLimit").value = c.unlockAllLimit ?? 0;
   $("poolMode").value = c.gacha.poolMode;
   $("maxedMode").value = c.gacha.maxedMode;
   $("priceType").value = c.gacha.priceOverride ? c.gacha.priceOverride.type : "none";
@@ -227,7 +230,8 @@ $("presetHitodama").onclick = () => apply({
   userId: $("userId").value || null, hitodama: 999
 }, "ひとだま999");
 $("applyUnlockAllYoukai").onclick = () => {
-  apply({ unlockAllYoukai: $("unlockAllYoukai").value === "true" }, "全キャラ解放設定");
+  apply({ unlockAllYoukai: $("unlockAllYoukai").value === "true",
+          unlockAllLimit: Number($("unlockAllLimit").value) || 0 }, "全キャラ解放設定");
 };
 $("unlockAll").onclick = () => {
   if (confirm("全キャラを再付与します（所持・わざ・図鑑が初期付与状態に戻ります）。よろしいですか？"))

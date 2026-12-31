@@ -297,6 +297,7 @@ namespace Puniemu.Src.Server.ModMenu
                     initialYMoney = cfg.InitialYMoney,
                     initialHitodama = cfg.InitialHitodama,
                     unlockAllYoukai = cfg.UnlockAllYoukai,
+                    unlockAllLimit = cfg.UnlockAllLimit,
                     gacha = new
                     {
                         showAll = cfg.Gacha.ShowAll,
@@ -352,6 +353,18 @@ namespace Puniemu.Src.Server.ModMenu
             bool hasYMoney = TryGetInt(body, "ymoney", out var ymoney);
             bool hasHitodama = TryGetInt(body, "hitodama", out var hitodama);
             bool unlockAll = body["unlockAll"]?.Value<bool?>() ?? false;
+            // Apply unlock settings before any re-grant in the same request,
+            // so a limit sent together with 全キャラ再付与 takes effect.
+            if (body["unlockAllYoukai"] is JToken uayTok && uayTok.Type == JTokenType.Boolean)
+            {
+                cfg.UnlockAllYoukai = uayTok.Value<bool>();
+                applied.Add($"unlockAllYoukai={cfg.UnlockAllYoukai}");
+            }
+            if (TryGetInt(body, "unlockAllLimit", out var unlockAllLimit))
+            {
+                cfg.UnlockAllLimit = unlockAllLimit;
+                applied.Add($"unlockAllLimit={cfg.UnlockAllLimit}");
+            }
 
             foreach (var acc in targets)
             {
@@ -416,11 +429,6 @@ namespace Puniemu.Src.Server.ModMenu
             if (hasYMoney) { cfg.InitialYMoney = ymoney; applied.Add($"ymoney={ymoney}"); }
             if (hasHitodama) { cfg.InitialHitodama = hitodama; applied.Add($"hitodama={hitodama}"); }
             if (unlockAll) applied.Add("unlockAll");
-            if (body["unlockAllYoukai"] is JToken uayTok && uayTok.Type == JTokenType.Boolean)
-            {
-                cfg.UnlockAllYoukai = uayTok.Value<bool>();
-                applied.Add($"unlockAllYoukai={cfg.UnlockAllYoukai}");
-            }
             if (hasItem) applied.Add($"item{itemId}={itemCount}");
             if (hasAllItems) applied.Add($"allItems={allItemsCount}");
             if (hasYoukaiLevel) applied.Add($"youkaiLevel={youkaiLevel}");

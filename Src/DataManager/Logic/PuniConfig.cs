@@ -13,6 +13,8 @@ namespace Puniemu.Src.DataManager.Logic
         // Total hitodama for new accounts (free portion is capped at 5, rest is paid).
         public int InitialHitodama { get; set; } = 5;
         public bool UnlockAllYoukai { get; set; } = true;
+        // Cap for all-unlock grants (dictionary order). 0 = grant all.
+        public int UnlockAllLimit { get; set; } = 0;
         // "max" or a number (clamped to each youkai's max level)
         public string YoukaiLevel { get; set; } = "max";
         public int YoukaiSkillLevel { get; set; } = 7;
@@ -69,6 +71,7 @@ namespace Puniemu.Src.DataManager.Logic
             root["initialYMoney"] = InitialYMoney;
             root["initialHitodama"] = InitialHitodama;
             root["unlockAllYoukai"] = UnlockAllYoukai;
+            root["unlockAllLimit"] = UnlockAllLimit;
             root["youkaiLevel"] = YoukaiLevel;
             root["youkaiSkillLevel"] = YoukaiSkillLevel;
             root["youkaiTypes"] = JArray.FromObject(YoukaiTypes);
