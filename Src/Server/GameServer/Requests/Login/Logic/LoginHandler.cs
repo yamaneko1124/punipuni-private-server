@@ -74,28 +74,12 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                     await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, t,
                         Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.DefaultUserTable(t));
             }
-            // Unlock all menu functions and tutorials: stage_data has no
-            // menufunc_edit/tutorial_edit, so progression never unlocks them.
-            var mfStr = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_menufunc");
-            if (!string.IsNullOrEmpty(mfStr))
-            {
-                var mfFixed = string.Join("*", mfStr.Split('*').Select(r => { var f=r.Split('|'); return f.Length>=2 ? f[0]+"|1" : r; }));
-                if (mfFixed != mfStr)
-                    await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_menufunc", mfFixed);
-            }
             var tutStr = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_tutorial_list");
             if (!string.IsNullOrEmpty(tutStr) && tutStr.Split('*')[0].Split('|').Length == 4)
             {
                 var fixedTut = string.Join("*", tutStr.Split('*').Select(r => { var f=r.Split('|'); return f.Length>=3 ? $"{f[0]}|{f[1]}|{(f[0]=="1"&&f[1]=="1000"?"1":f[2])}" : r; }));
                 await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_tutorial_list", fixedTut);
                 Console.WriteLine("login: tutorial_list 4 fields -> 3 fields");
-                tutStr = fixedTut;
-            }
-            if (!string.IsNullOrEmpty(tutStr))
-            {
-                var tutFixed = string.Join("*", tutStr.Split('*').Select(r => { var f=r.Split('|'); return f.Length>=3 ? f[0]+"|"+f[1]+"|1" : r; }));
-                if (tutFixed != tutStr)
-                    await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_tutorial_list", tutFixed);
             }
             // Merge official initial maps/stages (event maps etc.)
             foreach (var mid in Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.InitialMapIds())
