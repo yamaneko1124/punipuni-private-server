@@ -290,15 +290,11 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEnd.Logic
             YwpUserData userData, StageData LevelData, int FirstClear, TableParser<YwpUserYoukaiBonusEffect> userBonus)
         {
             var MstEnemyParam = new TableParser.Logic.TableParser(JsonConvert.DeserializeObject<Dictionary<string, string>>(DataManager.Logic.DataManager.GameDataManager.GamedataCache["ywp_mst_youkai_enemy_param"]!)!["tableData"]);
-            var lastEnemies = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<List<EnemyYoukai>>(deserialized.Gdkey, "last_enemy");
+            var lastEnemies = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<List<EnemyYoukai>>(deserialized.Gdkey, "last_enemy") ?? new List<EnemyYoukai>();
             foreach (EnemyYoukaiResultList i in deserialized!.EnemyYoukaiResultList!)
             {
                 var MstEnemyParamIndex = MstEnemyParam.FindIndex([i.EnemyId.ToString()]);
-                var paramId = long.Parse(MstEnemyParam.Table[MstEnemyParamIndex][0]);
-                if(lastEnemies.FindIndex(x => x.EnemyID == i.EnemyId) == -1)
-                {
-                    throw new InvalidOperationException();
-                }
+                if (MstEnemyParamIndex == -1) continue;
                 long YoukaiId = 0L;
                 if (MstEnemyParamIndex != -1)
                     YoukaiId = long.Parse(MstEnemyParam.Table[MstEnemyParamIndex][1]);
@@ -340,7 +336,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEnd.Logic
             //add first reward item
             if (FirstClear == 1)
             {
-                foreach (FirstRewardEntry entry in LevelData.FirstReward!)
+                foreach (FirstRewardEntry entry in LevelData.FirstReward ?? new List<FirstRewardEntry>())
                 {
                     UserItemResultList val = new UserItemResultList();
                     val.ItemCnt = entry.ItemCount;
