@@ -177,6 +177,25 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
             //await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_youkai_skill", userSkill.ToString());
             //await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_youkai_bonus_effect", userBonus.ToString());
             //await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_dictionary", userDict.ToString());
+            // Repair owned-youkai tables (all-unlock grants included
+            // un-ownable youkai that crash the deck screen).
+            try
+            {
+                var rep = Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.RepairYoukaiTables(
+                    await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_youkai"),
+                    await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_youkai_skill"),
+                    await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_youkai_bonus_effect"),
+                    await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_dictionary"));
+                if (rep.Item5)
+                {
+                    await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_youkai", rep.Item1);
+                    await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_youkai_skill", rep.Item2);
+                    await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_youkai_bonus_effect", rep.Item3);
+                    await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_dictionary", rep.Item4);
+                    Console.WriteLine("login: repaired youkai tables (removed un-ownable / fixed rows)");
+                }
+            }
+            catch (Exception ex) { Console.WriteLine($"login: youkai repair skipped: {ex.Message}"); }
             await res.ConstructAsync(deserialized!.Gdkey!);
             //Get the user tables
             var resdict = (await res.ToDictionary())!;            

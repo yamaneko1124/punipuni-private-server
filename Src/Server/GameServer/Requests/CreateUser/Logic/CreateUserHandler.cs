@@ -44,6 +44,17 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             var levels = new TableParser<YwpMstYoukaiLevel>(gm.GetTableStringFromJson("ywp_mst_youkai_level"));
             var levelByTypeLevel = new Dictionary<(int, int), YwpMstYoukaiLevel>();
             foreach (var l in levels.Items) levelByTypeLevel[(l.LevelTtype, l.Level)] = l;
+            // Youkai with no dictionary entry / no skill master row are not
+            // normally ownable (event boss forms etc.); granting them makes
+            // the deck screen crash when it looks up skill/icon data.
+            var skillIds = new HashSet<long>();
+            try
+            {
+                var skillMst = new TableParser.Logic.TableParser(gm.GetTableStringFromJson("ywp_mst_youkai_skill"));
+                foreach (var row in skillMst.Table)
+                    if (row.Length > 0 && long.TryParse(row[0], out var sid)) skillIds.Add(sid);
+            }
+            catch { }
             var bonusIds = new HashSet<long>();
             try
             {
@@ -69,11 +80,16 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             int fixedLevel = 1;
             if (!levelIsMax) int.TryParse(cfg.YoukaiLevel, out fixedLevel);
 
+            var seenIds = new HashSet<long>();
             foreach (var m in mst.Items)
             {
                 if (!cfg.YoukaiTypes.Contains(m.YoukaiType)) continue;
                 if ((int)m.YoukaiRarity < cfg.MinRarity) continue;
                 if (m.MaxLevel <= 0) continue;
+                if (m.DictionaryId <= 0) continue;
+                if (skillIds.Count > 0 && !skillIds.Contains(m.YoukaiId)) continue;
+                if (m.BaseHp <= 0 || m.BaseAtk <= 0) continue;
+                if (!seenIds.Add(m.YoukaiId)) continue;
                 int level = levelIsMax ? m.MaxLevel : Math.Clamp(fixedLevel, 1, m.MaxLevel);
                 long exp = 0; int denom = 0;
                 // ywp_mst_youkai_level rows stop one level below MaxLevel,
@@ -86,13 +102,17 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                     exp = level >= m.MaxLevel ? li.MaxExp : li.BaseExp;
                     denom = level >= m.MaxLevel ? 0 : (li.MaxExp + 1) - li.BaseExp;
                 }
-                int hp = m.MaxHp > 0 && level >= m.MaxLevel ? m.MaxHp : m.BaseHp;
-                int atk = m.MaxAtk > 0 && level >= m.MaxLevel ? m.MaxAtk : m.BaseAtk;
+                int maxHp = m.MaxHp > 0 ? m.MaxHp : m.BaseHp;
+                int maxAtk = m.MaxAtk > 0 ? m.MaxAtk : m.BaseAtk;
+                int hp = level >= m.MaxLevel ? maxHp : m.BaseHp;
+                int atk = level >= m.MaxLevel ? maxAtk : m.BaseAtk;
                 if (level > 1 && level < m.MaxLevel && m.MaxLevel > 1)
                 {
-                    hp = m.BaseHp + (int)((long)(m.MaxHp - m.BaseHp) * (level - 1) / (m.MaxLevel - 1));
-                    atk = m.BaseAtk + (int)((long)(m.MaxAtk - m.BaseAtk) * (level - 1) / (m.MaxLevel - 1));
+                    hp = m.BaseHp + (int)((long)(maxHp - m.BaseHp) * (level - 1) / (m.MaxLevel - 1));
+                    atk = m.BaseAtk + (int)((long)(maxAtk - m.BaseAtk) * (level - 1) / (m.MaxLevel - 1));
                 }
+                if (hp <= 0) hp = m.BaseHp;
+                if (atk <= 0) atk = m.BaseAtk;
                 youkai.Items.Add(new YwpUserYoukai
                 {
                     YoukaiId = m.YoukaiId, Level = level, Exp = exp, Hp = hp, Atk = atk,
@@ -112,6 +132,108 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             return new Tuple<string, string, string, string>(
                 youkai.ToString(), skill.ToString(), bonus.ToString(), string.Join("*", dictRows));
         }
+
+        // Repair owned-youkai tables of existing accounts (all-unlock grants
+        // included un-ownable youkai: dictionaryId 0 / no skill master row,
+        // which crash the deck screen; also dedupe, clamp levels, fix
+        // hp/atk 0, and make skill/bonus/dictionary rows correspond 1:1).
+        // Returns (youkai, skill, bonus, dictionary, changed).
+        public static Tuple<string, string, string, string, bool> RepairYoukaiTables(
+            string? youkaiStr, string? skillStr, string? bonusStr, string? dictStr)
+        {
+            var gm = DataManager.Logic.DataManager.GameDataManager;
+            var mst = new TableParser<YwpMstYoukai>(gm.GetTableStringFromJson("ywp_mst_youkai"));
+            var byId = new Dictionary<long, YwpMstYoukai>();
+            foreach (var m in mst.Items) byId[m.YoukaiId] = m;
+            HashSet<long> MasterIds(string table)
+            {
+                var set = new HashSet<long>();
+                try
+                {
+                    var t = new TableParser.Logic.TableParser(gm.GetTableStringFromJson(table));
+                    foreach (var row in t.Table)
+                        if (row.Length > 0 && long.TryParse(row[0], out var id)) set.Add(id);
+                }
+                catch { }
+                return set;
+            }
+            var skillIds = MasterIds("ywp_mst_youkai_skill");
+            var bonusIds = MasterIds("ywp_mst_youkai_bonus_effect");
+            bool Ownable(long id) => byId.TryGetValue(id, out var m)
+                && m.DictionaryId > 0 && m.MaxLevel > 0
+                && (skillIds.Count == 0 || skillIds.Contains(id));
+
+            string[] Rows(string? str) => string.IsNullOrEmpty(str)
+                ? Array.Empty<string>() : str.Split('*', StringSplitOptions.RemoveEmptyEntries);
+
+            var owned = new List<string[]>();
+            var ownedIds = new HashSet<long>();
+            foreach (var r in Rows(youkaiStr))
+            {
+                var f = r.Split('|');
+                if (f.Length < 11 || !long.TryParse(f[0], out var id)) continue;
+                if (!Ownable(id) || !ownedIds.Add(id)) continue;
+                var m = byId[id];
+                int level = int.TryParse(f[1], out var lv) ? Math.Clamp(lv, 1, m.MaxLevel) : 1;
+                f[1] = level.ToString();
+                int maxHp = m.MaxHp > 0 ? m.MaxHp : m.BaseHp;
+                int maxAtk = m.MaxAtk > 0 ? m.MaxAtk : m.BaseAtk;
+                int hp = level >= m.MaxLevel ? maxHp
+                    : m.BaseHp + (int)((long)(maxHp - m.BaseHp) * (level - 1) / Math.Max(1, m.MaxLevel - 1));
+                int atk = level >= m.MaxLevel ? maxAtk
+                    : m.BaseAtk + (int)((long)(maxAtk - m.BaseAtk) * (level - 1) / Math.Max(1, m.MaxLevel - 1));
+                if (!int.TryParse(f[3], out var curHp) || curHp <= 0) f[3] = Math.Max(1, hp).ToString();
+                if (!int.TryParse(f[4], out var curAtk) || curAtk <= 0) f[4] = Math.Max(1, atk).ToString();
+                owned.Add(f.Take(11).ToArray());
+            }
+
+            var skillRows = new List<string[]>();
+            var skillSeen = new HashSet<long>();
+            foreach (var r in Rows(skillStr))
+            {
+                var f = r.Split('|');
+                if (f.Length < 6 || !long.TryParse(f[0], out var id)) continue;
+                if (!ownedIds.Contains(id) || !skillSeen.Add(id)) continue;
+                int slv = int.TryParse(f[1], out var v) ? Math.Clamp(v, 1, 7) : 1;
+                f[1] = slv.ToString();
+                if (!int.TryParse(f[2], out var pts) || pts < 0) f[2] = "0";
+                skillRows.Add(f.Take(6).ToArray());
+            }
+            foreach (var id in ownedIds)
+                if (skillSeen.Add(id))
+                    skillRows.Add(new[] { id.ToString(), "1", "0", "1000", "0", "0" });
+
+            var bonusRows = new List<string[]>();
+            var bonusSeen = new HashSet<long>();
+            foreach (var r in Rows(bonusStr))
+            {
+                var f = r.Split('|');
+                if (f.Length < 4 || !long.TryParse(f[0], out var id)) continue;
+                if (!ownedIds.Contains(id) || !bonusIds.Contains(id) || !bonusSeen.Add(id)) continue;
+                bonusRows.Add(f.Take(4).ToArray());
+            }
+
+            var dictRows = new List<string>();
+            var dictSeen = new HashSet<long>();
+            foreach (var r in Rows(dictStr))
+            {
+                var f = r.Split('|');
+                if (f.Length < 3 || !long.TryParse(f[0], out var id)) continue;
+                if (!Ownable(id) || !dictSeen.Add(id)) continue;
+                dictRows.Add($"{id}|{f[1]}|{f[2]}");
+            }
+            foreach (var id in ownedIds)
+                if (dictSeen.Add(id)) dictRows.Add($"{id}|1|1");
+
+            string Join(List<string[]> rows) => string.Join("*", rows.Select(f => string.Join("|", f)));
+            var result = new Tuple<string, string, string, string, bool>(
+                Join(owned), Join(skillRows), Join(bonusRows), string.Join("*", dictRows), false);
+            bool changed = result.Item1 != (youkaiStr ?? "") || result.Item2 != (skillStr ?? "")
+                || result.Item3 != (bonusStr ?? "") || result.Item4 != (dictStr ?? "");
+            return new Tuple<string, string, string, string, bool>(
+                result.Item1, result.Item2, result.Item3, result.Item4, changed);
+        }
+
         public static async Task CreateSave(Dictionary<string, object?> tables, YwpUserData generatedUserData, string gdkey)
         {
             tables.Add("ywp_user_data", generatedUserData);
