@@ -538,6 +538,18 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             for (int i = 402; i <= 460; i++) rows.Add($"{i}|80101|0|0");
             return string.Join("*", rows);
         }
+        // Event conditions for every event in the master (was hard-coded
+        // to event 1386, so newer events never appeared for the account).
+        public static Newtonsoft.Json.Linq.JArray EventCondition()
+        {
+            var arr = new Newtonsoft.Json.Linq.JArray();
+            try {
+                var evs = Newtonsoft.Json.Linq.JArray.Parse(DataManager.Logic.DataManager.GameDataManager!.GamedataCache["ywp_mst_event"]);
+                foreach (var e in evs)
+                    arr.Add(new Newtonsoft.Json.Linq.JObject { ["eventId"] = e["eventId"], ["progress"] = "1|0|0*2|0|0*3|0|0*4|0|0*5|0|0*6|0|0", ["eventNo"] = 0 });
+            } catch { }
+            return arr;
+        }
         public static object? DefaultUserTable(string table)
         {
             switch (table)
@@ -564,7 +576,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 case "ywp_user_hist_puzzle_daily": return HistDaily(13);
                 case "ywp_user_hist_puzzle_weekly": return "0|0*0|0*0|0*0|0";
                 case "ywp_user_event": return UserEvent();
-                case "ywp_user_event_condition": return Newtonsoft.Json.Linq.JArray.Parse("[{\"eventId\":1386,\"progress\":\"1|0|0*2|0|0*3|0|0*4|0|0*5|0|0*6|0|0\",\"eventNo\":0}]");
+                case "ywp_user_event_condition": return EventCondition();
                 case "ywp_user_ads_play": return Newtonsoft.Json.Linq.JArray.Parse("[{\"playCnt\":2,\"adsType\":1,\"remainSec\":0},{\"playCnt\":2,\"adsType\":2,\"remainSec\":0}]");
                 case "ywp_user_watch": return Newtonsoft.Json.Linq.JArray.Parse("[{\"watchStatus\":1,\"watchId\":10101,\"equipFlg\":1,\"readFlg\":1},{\"watchStatus\":10,\"watchId\":10201,\"equipFlg\":0,\"readFlg\":0}]");
                 case "ywp_user_score_attack_point_trade": return Newtonsoft.Json.Linq.JObject.Parse("{\"point\":0,\"tradeList\":[]}");

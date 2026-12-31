@@ -74,6 +74,17 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                     await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, t,
                         Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.DefaultUserTable(t));
             }
+            // Merge event conditions for events added to the master after
+            // the account was created (existing progress is kept).
+            try {
+                var ecCur = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<object>(deserialized.Gdkey, "ywp_user_event_condition");
+                var ecArr = ecCur is Newtonsoft.Json.Linq.JArray ja ? ja : Newtonsoft.Json.Linq.JArray.Parse(ecCur?.ToString() ?? "[]");
+                var have = new System.Collections.Generic.HashSet<int>(ecArr.Select(x => (int?)x["eventId"] ?? 0));
+                bool ecChanged = false;
+                foreach (var e in Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.EventCondition())
+                    if (!have.Contains((int)e["eventId"]!)) { ecArr.Add(e); ecChanged = true; }
+                if (ecChanged) await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_event_condition", ecArr);
+            } catch { }
             // Undo interim all-unlock: if every tutorial/menufunc flag is 1,
             // restore official initial state so progression unlocks normally.
             var mfCur = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_menufunc");
