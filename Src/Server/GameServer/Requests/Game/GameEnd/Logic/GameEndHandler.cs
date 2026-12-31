@@ -317,8 +317,6 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameEnd.Logic
                         }
                     }
                 }
-                //placeholder
-                i.DropItemFlg = 0;
                 // add dropped item id
                 if (i.DropItemFlg != 0)
                 {
