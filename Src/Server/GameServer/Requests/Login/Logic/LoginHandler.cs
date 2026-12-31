@@ -74,6 +74,20 @@ namespace Puniemu.Src.Server.GameServer.Requests.Login.Logic
                     await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, t,
                         Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.DefaultUserTable(t));
             }
+            // Undo interim all-unlock: if every tutorial/menufunc flag is 1,
+            // restore official initial state so progression unlocks normally.
+            var mfCur = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_menufunc");
+            var tutCur = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_tutorial_list");
+            bool mfAll = !string.IsNullOrEmpty(mfCur) && mfCur.Split('*').All(r => r.EndsWith("|1"));
+            bool tutAll = !string.IsNullOrEmpty(tutCur) && tutCur.Split('*').All(r => r.EndsWith("|1"));
+            if (mfAll && tutAll)
+            {
+                await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_menufunc",
+                    Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.DefaultUserTable("ywp_user_menufunc"));
+                await UserDataManager.Logic.UserDataManager.SetYwpUserAsync(deserialized.Gdkey, "ywp_user_tutorial_list",
+                    Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic.CreateUserHandler.DefaultUserTable("ywp_user_tutorial_list"));
+                Console.WriteLine("login: reset interim all-unlock tutorial/menufunc");
+            }
             var tutStr = await UserDataManager.Logic.UserDataManager.GetYwpUserAsync<string>(deserialized.Gdkey, "ywp_user_tutorial_list");
             if (!string.IsNullOrEmpty(tutStr) && tutStr.Split('*')[0].Split('|').Length == 4)
             {
