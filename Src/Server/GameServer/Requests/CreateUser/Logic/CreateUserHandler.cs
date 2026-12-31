@@ -69,7 +69,8 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             int skillPoints = 0;
             for (int i = 1; i < skillLevel; i++) skillPoints += soulCosts[i];
             if (skillLevel >= 7) skillPoints = 34000;
-            int skillDenom = skillLevel >= 7 ? 0 : soulCosts[skillLevel];
+            int skillDenom = skillLevel >= 7 ? soulCosts[6] : soulCosts[skillLevel];
+            int skillNumer = skillLevel >= 7 ? soulCosts[6] : 0;
 
             var youkai = new TableParser<YwpUserYoukai>("");
             var skill = new TableParser<YwpUserYoukaiSkill>("");
@@ -81,7 +82,8 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             if (!levelIsMax) int.TryParse(cfg.YoukaiLevel, out fixedLevel);
 
             var seenIds = new HashSet<long>();
-            foreach (var m in mst.Items)
+            long grantIndex = 0;
+            foreach (var m in mst.Items.OrderBy(x => x.DictionaryId))
             {
                 if (!cfg.YoukaiTypes.Contains(m.YoukaiType)) continue;
                 if ((int)m.YoukaiRarity < cfg.MinRarity) continue;
@@ -91,7 +93,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 if (m.BaseHp <= 0 || m.BaseAtk <= 0) continue;
                 if (!seenIds.Add(m.YoukaiId)) continue;
                 int level = levelIsMax ? m.MaxLevel : Math.Clamp(fixedLevel, 1, m.MaxLevel);
-                long exp = 0; int denom = 0;
+                long exp = 0; int denom = 1; int numer = 0; int pct = 0;
                 // ywp_mst_youkai_level rows stop one level below MaxLevel,
                 // so fall back to the highest available row for the type.
                 YwpMstYoukaiLevel? li = null;
@@ -100,7 +102,8 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 if (li != null)
                 {
                     exp = level >= m.MaxLevel ? li.MaxExp : li.BaseExp;
-                    denom = level >= m.MaxLevel ? 0 : (li.MaxExp + 1) - li.BaseExp;
+                    denom = Math.Max(1, (li.MaxExp + 1) - li.BaseExp);
+                    if (level >= m.MaxLevel) { numer = denom; pct = 100; }
                 }
                 int maxHp = m.MaxHp > 0 ? m.MaxHp : m.BaseHp;
                 int maxAtk = m.MaxAtk > 0 ? m.MaxAtk : m.BaseAtk;
@@ -116,13 +119,13 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 youkai.Items.Add(new YwpUserYoukai
                 {
                     YoukaiId = m.YoukaiId, Level = level, Exp = exp, Hp = hp, Atk = atk,
-                    ExpDenominator = denom, ExpNumerator = 0, Percentage = 0,
-                    IsLockedLevel = 0, BefriendDate = now, BreakLimitCount = 0
+                    ExpDenominator = denom, ExpNumerator = numer, Percentage = pct,
+                    IsLockedLevel = 0, BefriendDate = now - (100000 - grantIndex++) * 1000, BreakLimitCount = 0
                 });
                 skill.Items.Add(new YwpUserYoukaiSkill
                 {
                     YoukaiId = m.YoukaiId, Level = skillLevel, Points = skillPoints,
-                    PercentageDenominator = skillDenom, PercentageNumerator = 0, Percentage = 0
+                    PercentageDenominator = skillDenom, PercentageNumerator = skillNumer, Percentage = 0
                 });
                 if (bonusIds.Contains(m.YoukaiId))
                     bonus.Items.Add(new YwpUserYoukaiBonusEffect { YoukaiID = m.YoukaiId, BonusEffectLevel = 1, BonusEff2ActivatedFlg = 0, BonusEff3ActivatedFlg = 0 });
@@ -166,8 +169,17 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
             string[] Rows(string? str) => string.IsNullOrEmpty(str)
                 ? Array.Empty<string>() : str.Split('*', StringSplitOptions.RemoveEmptyEntries);
 
+            var levelByTypeLevel = new Dictionary<(int, int), YwpMstYoukaiLevel>();
+            try
+            {
+                var levels = new TableParser<YwpMstYoukaiLevel>(gm.GetTableStringFromJson("ywp_mst_youkai_level"));
+                foreach (var l in levels.Items) levelByTypeLevel[(l.LevelTtype, l.Level)] = l;
+            }
+            catch { }
             var owned = new List<string[]>();
             var ownedIds = new HashSet<long>();
+            var seenDates = new HashSet<long>();
+            long repairNow = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             foreach (var r in Rows(youkaiStr))
             {
                 var f = r.Split('|');
@@ -182,8 +194,37 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                     : m.BaseHp + (int)((long)(maxHp - m.BaseHp) * (level - 1) / Math.Max(1, m.MaxLevel - 1));
                 int atk = level >= m.MaxLevel ? maxAtk
                     : m.BaseAtk + (int)((long)(maxAtk - m.BaseAtk) * (level - 1) / Math.Max(1, m.MaxLevel - 1));
-                if (!int.TryParse(f[3], out var curHp) || curHp <= 0) f[3] = Math.Max(1, hp).ToString();
-                if (!int.TryParse(f[4], out var curAtk) || curAtk <= 0) f[4] = Math.Max(1, atk).ToString();
+                if (!int.TryParse(f[3], out var curHp) || curHp <= 0 || curHp > Math.Max(1, maxHp)) f[3] = Math.Max(1, hp).ToString();
+                if (!int.TryParse(f[4], out var curAtk) || curAtk <= 0 || curAtk > Math.Max(1, maxAtk)) f[4] = Math.Max(1, atk).ToString();
+                // Exp bar must never have denominator 0 (deck screen divides
+                // by it; all-unlock grants were level-max with 0/0/0).
+                YwpMstYoukaiLevel? li = null;
+                for (int lv2 = level; lv2 >= 1 && li == null; lv2--)
+                    levelByTypeLevel.TryGetValue((m.LevelType, lv2), out li);
+                if (li != null)
+                {
+                    int denom = Math.Max(1, (li.MaxExp + 1) - li.BaseExp);
+                    if (level >= m.MaxLevel)
+                    {
+                        f[2] = li.MaxExp.ToString();
+                        f[5] = denom.ToString(); f[6] = denom.ToString(); f[7] = "100";
+                    }
+                    else
+                    {
+                        if (!long.TryParse(f[2], out var curExp) || curExp < li.BaseExp || curExp > li.MaxExp)
+                            f[2] = li.BaseExp.ToString();
+                        f[5] = denom.ToString();
+                        long numer = Math.Clamp(long.Parse(f[2]) - li.BaseExp, 0, denom);
+                        f[6] = numer.ToString();
+                        f[7] = ((int)(numer * 100 / denom)).ToString();
+                    }
+                }
+                if (f[8] != "0" && f[8] != "1") f[8] = "0";
+                // Stagger duplicate befriend timestamps.
+                if (!long.TryParse(f[9], out var bdate) || bdate <= 0) bdate = repairNow;
+                while (!seenDates.Add(bdate)) bdate -= 1000;
+                f[9] = bdate.ToString();
+                if (!int.TryParse(f[10], out var blc) || blc < 0) f[10] = "0";
                 owned.Add(f.Take(11).ToArray());
             }
 
@@ -196,7 +237,19 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 if (!ownedIds.Contains(id) || !skillSeen.Add(id)) continue;
                 int slv = int.TryParse(f[1], out var v) ? Math.Clamp(v, 1, 7) : 1;
                 f[1] = slv.ToString();
-                if (!int.TryParse(f[2], out var pts) || pts < 0) f[2] = "0";
+                int[] soulCosts = { 0, 1000, 2000, 4000, 6000, 9000, 12000 };
+                if (!int.TryParse(f[2], out var pts) || pts < 0) pts = 0;
+                if (slv >= 7)
+                {
+                    f[2] = "34000"; f[3] = "12000"; f[4] = "12000"; f[5] = "0";
+                }
+                else
+                {
+                    int denom = soulCosts[slv];
+                    int numer = Math.Clamp(pts, 0, denom);
+                    f[2] = pts.ToString(); f[3] = denom.ToString();
+                    f[4] = numer.ToString(); f[5] = ((int)((long)numer * 100 / denom)).ToString();
+                }
                 skillRows.Add(f.Take(6).ToArray());
             }
             foreach (var id in ownedIds)
@@ -210,6 +263,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 var f = r.Split('|');
                 if (f.Length < 4 || !long.TryParse(f[0], out var id)) continue;
                 if (!ownedIds.Contains(id) || !bonusIds.Contains(id) || !bonusSeen.Add(id)) continue;
+                if (!int.TryParse(f[1], out var blv) || blv < 1) f[1] = "1";
+                if (f[2] != "0" && f[2] != "1") f[2] = "0";
+                if (f[3] != "0" && f[3] != "1") f[3] = "0";
                 bonusRows.Add(f.Take(4).ToArray());
             }
 
@@ -220,7 +276,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.CreateUser.Logic
                 var f = r.Split('|');
                 if (f.Length < 3 || !long.TryParse(f[0], out var id)) continue;
                 if (!Ownable(id) || !dictSeen.Add(id)) continue;
-                dictRows.Add($"{id}|{f[1]}|{f[2]}");
+                dictRows.Add(ownedIds.Contains(id) ? $"{id}|1|1" : $"{id}|{f[1]}|{f[2]}");
             }
             foreach (var id in ownedIds)
                 if (dictSeen.Add(id)) dictRows.Add($"{id}|1|1");

@@ -183,9 +183,9 @@ namespace Puniemu.Src.Server.ModMenu
                 if (li != null)
                 {
                     u.Exp = level >= m.MaxLevel ? li.MaxExp : li.BaseExp;
-                    u.ExpDenominator = level >= m.MaxLevel ? 0 : (li.MaxExp + 1) - li.BaseExp;
+                    u.ExpDenominator = Math.Max(1, (li.MaxExp + 1) - li.BaseExp);
                 }
-                u.ExpNumerator = 0; u.Percentage = 0;
+                u.ExpNumerator = level >= m.MaxLevel ? u.ExpDenominator : 0; u.Percentage = level >= m.MaxLevel ? 100 : 0;
                 u.Hp = level >= m.MaxLevel ? m.MaxHp : m.BaseHp;
                 u.Atk = level >= m.MaxLevel ? m.MaxAtk : m.BaseAtk;
                 if (level > 1 && level < m.MaxLevel && m.MaxLevel > 1)
@@ -205,12 +205,12 @@ namespace Puniemu.Src.Server.ModMenu
             int points = 0;
             for (int i = 1; i < skillLevel; i++) points += soulCosts[i];
             if (skillLevel >= 7) points = 34000;
-            int denom = skillLevel >= 7 ? 0 : soulCosts[skillLevel];
+            int denom = skillLevel >= 7 ? soulCosts[6] : soulCosts[skillLevel];
             var parser = new TableParser<YwpUserYoukaiSkill>(table);
             foreach (var u in parser.Items)
             {
                 u.Level = skillLevel; u.Points = points;
-                u.PercentageDenominator = denom; u.PercentageNumerator = 0; u.Percentage = 0;
+                u.PercentageDenominator = denom; u.PercentageNumerator = skillLevel >= 7 ? denom : 0; u.Percentage = 0;
             }
             return parser.ToString();
         }
