@@ -33,6 +33,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.InitScoreAttack.Logic
                 "ywp_mst_score_attack",
             };
             await GeneralUtils.AddTablesToResponse(tables, resdict!, false, req!.Level5UserId!);
+            if (resdict.TryGetValue("ywp_mst_score_attack", out var saObj)
+                && saObj is Newtonsoft.Json.Linq.JArray saArr)
+                ScoreAttackSchedule.ApplyPeriod(saArr);
             var scalars = new Dictionary<string, object?>();
             ScoreAttackSchedule.AddScalars(scalars, 5);
             foreach (var kv in scalars) resdict[kv.Key] = kv.Value!;

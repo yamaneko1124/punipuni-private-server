@@ -1,9 +1,13 @@
+using System.Linq;
+
 namespace Puniemu.Src.Server.GameServer.Logic
 {
     // Score attack runs Mon 02:00 - Sun 23:59 JST officially, with
     // Mon 00:00-02:00 as tally time. On this private server it is always
-    // open: status/remainSec must never read as "tallying" (集計中),
-    // which is what missing keys (client default 0) produced.
+    // open, so the period starts Mon 00:00: a 02:00 start would read as
+    // not-yet-started/tallying (集計中) every Monday 00:00-02:00 even
+    // with status=1. status/remainSec must likewise never read as
+    // tallying, which is what missing keys (client default 0) produced.
     public static class ScoreAttackSchedule
     {
         public const int ScoreAttackId = 1068;
@@ -22,7 +26,7 @@ namespace Puniemu.Src.Server.GameServer.Logic
             return monday;
         }
 
-        public static DateTime StartJst() => WeekMondayJst().AddHours(2);
+        public static DateTime StartJst() => WeekMondayJst();
         public static DateTime EndJst() => WeekMondayJst().AddDays(7).AddSeconds(-1);
 
         public static long RemainSec()
@@ -42,6 +46,23 @@ namespace Puniemu.Src.Server.GameServer.Logic
             new DateTimeOffset(StartJst().AddHours(-9), TimeSpan.Zero).ToUnixTimeSeconds();
         public static long EndSecUtc() =>
             new DateTimeOffset(EndJst().AddHours(-9), TimeSpan.Zero).ToUnixTimeSeconds();
+
+        // Point every score-attack master row in a response at the
+        // current week. All handlers returning the table must do this:
+        // the stored row spans 2000-2099, so mixing raw and rewritten
+        // rows across init/result/game-start leaves the client period
+        // inconsistent depending on which response it last stored.
+        public static void ApplyPeriod(Newtonsoft.Json.Linq.JArray? rows)
+        {
+            if (rows == null) return;
+            foreach (var row in rows.OfType<Newtonsoft.Json.Linq.JObject>())
+            {
+                row["startDt"] = StartJst().ToString("yyyy-MM-dd HH:mm:ss");
+                row["endDt"] = EndJst().ToString("yyyy-MM-dd HH:mm:ss");
+                row["startSec"] = StartSecUtc();
+                row["endSec"] = EndSecUtc();
+            }
+        }
 
         public static void AddScalars(Dictionary<string, object?> dict, int leagueId = 5)
         {

@@ -55,15 +55,7 @@ namespace Puniemu.Src.Server.GameServer.Requests.InitScoreAttack.Logic
                 // client period check never reads as tallying/closed.
                 if (resdict.TryGetValue("ywp_mst_score_attack", out var saObj)
                     && saObj is JArray saArr)
-                {
-                    foreach (var row in saArr.OfType<JObject>())
-                    {
-                        row["startDt"] = ScoreAttackSchedule.StartJst().ToString("yyyy-MM-dd HH:mm:ss");
-                        row["endDt"] = ScoreAttackSchedule.EndJst().ToString("yyyy-MM-dd HH:mm:ss");
-                        row["startSec"] = ScoreAttackSchedule.StartSecUtc();
-                        row["endSec"] = ScoreAttackSchedule.EndSecUtc();
-                    }
-                }
+                    ScoreAttackSchedule.ApplyPeriod(saArr);
                 Console.WriteLine($"[InitScoreAttack] User {req.Level5UserId} - WeekSeq: {ScoreAttackSchedule.WeekSeq()}, LeagueId: {userLeague}, RemainSec: {ScoreAttackSchedule.RemainSec()}");
             }
             catch (Exception ex)

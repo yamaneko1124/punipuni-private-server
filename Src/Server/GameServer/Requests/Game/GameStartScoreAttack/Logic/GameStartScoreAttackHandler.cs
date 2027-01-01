@@ -8,6 +8,7 @@ using Newtonsoft.Json;
 using Puniemu.Src.Server.GameServer.DataClasses;
 using Puniemu.Src.Server.GameServer.Requests.StartScoreAttack.DataClasses;
 using Puniemu.Src.Utils.GeneralUtils;
+using Puniemu.Src.Server.GameServer.Logic;
 using System.Text;
 
 namespace Puniemu.Src.Server.GameServer.Requests.StartScoreAttack.Logic
@@ -100,6 +101,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.StartScoreAttack.Logic
                     resDict["continueInfoList"] = BuildContinueInfoList();
 
                     await GeneralUtils.AddTablesToResponse(tables, resDict!, true, req.Level5UserId!);
+                    if (resDict.TryGetValue("ywp_mst_score_attack", out var saObj)
+                        && saObj is Newtonsoft.Json.Linq.JArray saArr)
+                        ScoreAttackSchedule.ApplyPeriod(saArr);
 
                     var marshalledResponse = JsonConvert.SerializeObject(resDict);
                     var encryptedResponse = NHNCrypt.Logic.NHNCrypt.EncryptResponse(marshalledResponse);
