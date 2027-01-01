@@ -8,6 +8,8 @@ using Newtonsoft.Json;
 using Puniemu.Src.Server.GameServer.DataClasses;
 using Puniemu.Src.Server.GameServer.Requests.InitScoreAttack.DataClasses;
 using Puniemu.Src.Utils.GeneralUtils;
+using Puniemu.Src.Server.GameServer.Logic;
+using Newtonsoft.Json.Linq;
 
 namespace Puniemu.Src.Server.GameServer.Requests.InitScoreAttack.Logic
 {
@@ -29,8 +31,8 @@ namespace Puniemu.Src.Server.GameServer.Requests.InitScoreAttack.Logic
             
             // Tables de base
             List<string> tables = new();
-            tables.Add("ywp_user_data");
             tables.Add("ywp_user_score_attack_reward");
+            tables.Add("ywp_user_score_attack_point_trade");
             tables.Add("ywp_mst_score_attack_league");
             tables.Add("ywp_mst_score_attack_reward");
             tables.Add("ywp_mst_score_attack_item");
@@ -44,22 +46,33 @@ namespace Puniemu.Src.Server.GameServer.Requests.InitScoreAttack.Logic
             
             try
             {
-                // Calculer weekSeq basé sur la date actuelle
-                var currentWeek = GetCurrentWeekSeq();
-                resdict["weekSeq"] = currentWeek;
-                
-                // Déterminer la ligue du joueur (défaut: Bronze = 5)
                 var userLeague = await DetermineUserLeague(req.Level5UserId!);
-                resdict["leagueId"] = userLeague;
-                
-                Console.WriteLine($"[InitScoreAttack] User {req.Level5UserId} - WeekSeq: {currentWeek}, LeagueId: {userLeague}");
+                var scalars = new Dictionary<string, object?>();
+                ScoreAttackSchedule.AddScalars(scalars, userLeague);
+                foreach (var kv in scalars) resdict[kv.Key] = kv.Value!;
+                resdict["serverDt"] = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+                // Point the master row at the current Mon-Sun week so the
+                // client period check never reads as tallying/closed.
+                if (resdict.TryGetValue("ywp_mst_score_attack", out var saObj)
+                    && saObj is JArray saArr)
+                {
+                    foreach (var row in saArr.OfType<JObject>())
+                    {
+                        row["startDt"] = ScoreAttackSchedule.StartJst().ToString("yyyy-MM-dd HH:mm:ss");
+                        row["endDt"] = ScoreAttackSchedule.EndJst().ToString("yyyy-MM-dd HH:mm:ss");
+                        row["startSec"] = ScoreAttackSchedule.StartSecUtc();
+                        row["endSec"] = ScoreAttackSchedule.EndSecUtc();
+                    }
+                }
+                Console.WriteLine($"[InitScoreAttack] User {req.Level5UserId} - WeekSeq: {ScoreAttackSchedule.WeekSeq()}, LeagueId: {userLeague}, RemainSec: {ScoreAttackSchedule.RemainSec()}");
             }
             catch (Exception ex)
             {
                 Console.WriteLine($"[InitScoreAttack] Error processing for {req?.Level5UserId}: {ex}");
-                // Valeurs par défaut en cas d'erreur
-                resdict["weekSeq"] = 202538;
-                resdict["leagueId"] = 5;
+                var scalars = new Dictionary<string, object?>();
+                ScoreAttackSchedule.AddScalars(scalars, 5);
+                foreach (var kv in scalars) resdict[kv.Key] = kv.Value!;
+                resdict["serverDt"] = DateTimeOffset.Now.ToUnixTimeMilliseconds();
             }
 
             var marshalledResponse = JsonConvert.SerializeObject(resdict);

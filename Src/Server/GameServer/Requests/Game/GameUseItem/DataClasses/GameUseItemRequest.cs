@@ -18,6 +18,9 @@ namespace Puniemu.Src.Server.GameServer.Requests.GameUseItem.DataClasses
         //item id
         [JsonProperty("itemId")]
         public int ItemId { get; set; }
+        // Enemy the food is given to (food only; absent for ofuda)
+        [JsonProperty("enemyId")]
+        public long EnemyId { get; set; }
         // Interchangeable with gdkey
         [JsonProperty("level5UserID")]
         public string Level5UserID { get; set; }

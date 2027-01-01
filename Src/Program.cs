@@ -730,6 +730,10 @@ class Program
         {
             await InitScoreAttackHandler.HandleAsync(ctx);
         });
+        app.MapPost("/resultScoreAttack.nhn", async ctx =>
+        {
+            await ResultScoreAttackHandler.HandleAsync(ctx);
+        });
         app.MapPost("/mapUnLock.nhn", async ctx =>
         {
             await MapUnLockHandler.HandleAsync(ctx);

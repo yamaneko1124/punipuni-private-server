@@ -75,15 +75,15 @@ namespace Puniemu.Src.Server.GameServer.Logic
                 }
 
                 int current_points = res.Before.Exp;
-                int new_points = expToAdd + current_points;
+                int new_points = Math.Min(34000, expToAdd + current_points); // cap: official max row is 7|34000|0|0|0
                 res.After.Exp = new_points;
 
                 int new_level = SoulLevel(new_points);
 
-                int denominator = SoulLevelFormula(new_level);
-                int numerator = new_points - SoulPoints(new_level - 1);
-                int percentage = (int)(((double)numerator / (double)denominator) * 100);
-                if (new_level >= 7) percentage = 0;
+                int denominator = new_level >= 7 ? 0 : SoulLevelFormula(new_level);
+                int numerator = new_level >= 7 ? 0 : new_points - SoulPoints(new_level - 1);
+                int percentage = denominator > 0 ? (int)(((double)numerator / denominator) * 100) : 0;
+                res.isMaxLevel = new_level >= 7;
 
                 res.After.Level = new_level;
                 res.After.ExpBar.Denominator = denominator;
@@ -166,9 +166,9 @@ namespace Puniemu.Src.Server.GameServer.Logic
             int new_points = 1000 + current_points;
             int new_level = SoulLevel(new_points);
 
-            int denominator = SoulLevelFormula(new_level);
-            int numerator = new_points - SoulPoints(new_level - 1);
-            int percentage = (int)(((double)numerator / (double)denominator) * 100);
+            int denominator = new_level >= 7 ? 0 : SoulLevelFormula(new_level);
+            int numerator = new_level >= 7 ? 0 : new_points - SoulPoints(new_level - 1);
+            int percentage = denominator > 0 ? (int)(((double)numerator / denominator) * 100) : 0;
             if (new_level >= 7)
             {
                 percentage = 0;

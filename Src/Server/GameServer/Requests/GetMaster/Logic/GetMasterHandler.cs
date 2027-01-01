@@ -2,6 +2,7 @@ using Newtonsoft.Json;
 using System.Text;
 using Puniemu.Src.Utils.GeneralUtils;
 using Puniemu.Src.Server.GameServer.DataClasses;
+using Puniemu.Src.Server.GameServer.Logic;
 using Puniemu.Src.Server.GameServer.Requests.GetMaster.DataClasses;
 using System.Buffers;
 using System.Collections.Concurrent;
@@ -111,6 +112,27 @@ namespace Puniemu.Src.Server.GameServer.Requests.GetMaster.Logic
                             MasterDataJson[tblName] = clone;
                             continue;
                         }
+                    }
+                    // Score-attack period/week must be current, or the
+                    // client shows 集計中 (tallying) and blocks play.
+                    if ((tblName == "ywp_mst_score_attack" || tblName == "ywp_mst_score_attack_league_weekly")
+                        && selectedJsonUnmarshalled is Newtonsoft.Json.Linq.JObject saJo
+                        && saJo["data"] is Newtonsoft.Json.Linq.JArray saData)
+                    {
+                        var clone = (Newtonsoft.Json.Linq.JObject)saJo.DeepClone();
+                        foreach (var row in ((Newtonsoft.Json.Linq.JArray)clone["data"]!).OfType<Newtonsoft.Json.Linq.JObject>())
+                        {
+                            if (tblName == "ywp_mst_score_attack")
+                            {
+                                row["startDt"] = ScoreAttackSchedule.StartJst().ToString("yyyy-MM-dd HH:mm:ss");
+                                row["endDt"] = ScoreAttackSchedule.EndJst().ToString("yyyy-MM-dd HH:mm:ss");
+                                row["startSec"] = ScoreAttackSchedule.StartSecUtc();
+                                row["endSec"] = ScoreAttackSchedule.EndSecUtc();
+                            }
+                            else row["weekSeq"] = ScoreAttackSchedule.WeekSeq();
+                        }
+                        MasterDataJson[tblName] = clone;
+                        continue;
                     }
                     MasterDataJson[tblName] = selectedJsonUnmarshalled;
                 }

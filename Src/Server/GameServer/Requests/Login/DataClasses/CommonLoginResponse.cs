@@ -36,6 +36,18 @@ public class CommonLoginResponse : CommonResponse
     public int ReferralIndex { get; set; }
     [JsonProperty("newReferralIndex")]
     public int NewReferralIndex { get; set; }
+    [JsonProperty("scoreAttackStatus")]
+    public int ScoreAttackStatus { get; set; } = 1;
+    [JsonProperty("scoreAttackRemainSec")]
+    public long ScoreAttackRemainSec { get; set; } =
+        Puniemu.Src.Server.GameServer.Logic.ScoreAttackSchedule.RemainSec();
+    [JsonProperty("scoreAttackId")]
+    public int ScoreAttackId { get; set; } = 1068;
+    [JsonProperty("weekSeq")]
+    public int WeekSeq { get; set; } =
+        Puniemu.Src.Server.GameServer.Logic.ScoreAttackSchedule.WeekSeq();
+    [JsonProperty("leagueId")]
+    public int LeagueId { get; set; } = 5;
     [JsonProperty("openingTutorialFlg")]
     public int OpeningTutorialFlag { get; set; }
 

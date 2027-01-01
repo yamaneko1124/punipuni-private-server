@@ -5,8 +5,14 @@ namespace Puniemu.Src.Server.GameServer.Requests.InitScoreAttack.DataClasses
 {
 public class InitScoreAttackResponse : CommonResponse
     {
-        [JsonProperty("serverDt")]
-        public long ServerDt { get; set; }
+        [JsonProperty("scoreAttackStatus")]
+        public int ScoreAttackStatus { get; set; } = 1;
+
+        [JsonProperty("scoreAttackRemainSec")]
+        public long ScoreAttackRemainSec { get; set; }
+
+        [JsonProperty("scoreAttackId")]
+        public int ScoreAttackId { get; set; } = 1068;
 
         [JsonProperty("responseCode")]
         public int ResponseCode { get; set; }

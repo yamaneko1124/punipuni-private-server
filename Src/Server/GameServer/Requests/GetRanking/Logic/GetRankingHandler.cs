@@ -10,6 +10,8 @@ using Puniemu.Src.Server.GameServer.Requests.FriendRequestAccept.DataClasses;
 using Puniemu.Src.Server.GameServer.Requests.FriendRequestAccept.Logic;
 using Puniemu.Src.Server.GameServer.Requests.GetRanking.DataClasses;
 using Puniemu.Src.Utils.GeneralUtils;
+using Puniemu.Src.Server.GameServer.Logic;
+using Newtonsoft.Json.Linq;
 
 namespace Puniemu.Src.Server.GameServer.Requests.GetRanking.Logic
 {
@@ -34,7 +36,6 @@ namespace Puniemu.Src.Server.GameServer.Requests.GetRanking.Logic
             tables.Add("ywp_user_icon_budge");
             tables.Add("ywp_user_score_attack_reward");
             tables.Add("ywp_user_self_rank");
-            resdict["ywp_mst_score_attack_league"] = JsonConvert.DeserializeObject<Dictionary<string, List<object>>>(DataManager.Logic.DataManager.GameDataManager!.GamedataCache["ywp_mst_score_attack_league"])!["data"]!;
             tables.Add("ywp_mst_score_attack_league");
             res.ResponseCode = 0;
             switch (req!.RankType)
@@ -65,6 +66,15 @@ namespace Puniemu.Src.Server.GameServer.Requests.GetRanking.Logic
                     break;
             }
             await GeneralUtils.AddTablesToResponse(tables, resdict!, false, req!.Level5UserId!);
+            var scalars = new Dictionary<string, object?>();
+            ScoreAttackSchedule.AddScalars(scalars, 5);
+            foreach (var kv in scalars) resdict[kv.Key] = kv.Value!;
+            resdict["serverDt"] = DateTimeOffset.Now.ToUnixTimeMilliseconds();
+            if (resdict.TryGetValue("ywp_user_self_rank", out var srObj) && srObj is JObject sr)
+            {
+                sr["remainSec"] = ScoreAttackSchedule.RemainSec();
+                if ((sr["leagueId"]?.Value<int>() ?? 0) == 0) sr["leagueId"] = 5;
+            }
             var marshalledResponse = JsonConvert.SerializeObject(resdict);
             var encryptedResponse = NHNCrypt.Logic.NHNCrypt.EncryptResponse(marshalledResponse);
             await ctx.Response.WriteAsync(encryptedResponse);

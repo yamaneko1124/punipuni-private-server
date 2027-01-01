@@ -80,6 +80,8 @@
 
   <div class="card">
     <h2>アイテム・レベル・ステージ</h2>
+    <button id="maxAllYoukai">全キャラ レベルMAX＋わざMAX＋G技MAX</button>
+    <div class="sub">所持全キャラを一括で最大にします。わざ・G技の行が無いキャラは行を生成します（G技は所持者のみ）。反映は再ログイン後です。</div>
     <label>アイテムID（例: 20503=大けいけんちだま）</label>
     <div class="row">
       <input id="itemId" type="number" inputmode="numeric" placeholder="アイテムID">
@@ -101,6 +103,7 @@
     <label>わざレベル（所持全キャラ、1〜7）</label>
     <input id="skillLevel" type="number" inputmode="numeric" min="1" max="7" value="7">
     <button id="applySkill" class="sub2">わざレベルを反映</button>
+    <button id="applyStrongMax" class="sub2">G技をMAXにする（所持全キャラ）</button>
     <label>ステージ・マップ</label>
     <div class="row">
       <button id="unlockStages" class="sub2">全ステージ解放</button>
@@ -242,6 +245,13 @@ $("unlockAll").onclick = () => {
     apply({ userId: $("userId").value || null, unlockAll: true }, "全キャラ再付与");
 };
 
+$("maxAllYoukai").onclick = () => {
+  if (confirm("所持全キャラをレベルMAX＋わざMAX＋G技MAXにします。よろしいですか？"))
+    apply({ userId: $("userId").value || null, maxAllYoukai: true }, "全キャラMAX");
+};
+$("applyStrongMax").onclick = () => apply({
+  userId: $("userId").value || null, strongSkillMax: true
+}, "G技MAX");
 $("applyItem").onclick = () => apply({
   userId: $("userId").value || null,
   itemId: Number($("itemId").value), itemCount: Number($("itemCount").value)
